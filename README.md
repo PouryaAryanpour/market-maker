@@ -1,44 +1,75 @@
 # Market Maker — مارکت میکر
 
-**One verdict per asset: BUY, SELL or HOLD** — dollar/tether, global gold, Emami coin,
-mesghal, 18k gold, plus the gold/silver ratio, Fear & Greed, BTC dominance and BTC ETF flow.
-Nine frosted-glass cards, one word each. Inspired by
-[`apluscancode/macro-signal`](https://github.com/apluscancode/macro-signal), redesigned with a
-glassmorphism / bento-grid UI (21st.dev preview language, rebuilt — not copied source).
+**One verdict per asset: BUY, SELL or HOLD** — دلار، طلا، سکه امامی، مثقال و طلای ۱۸ عیار ایران، به‌علاوه نسبت طلا به نقره، شاخص ترس و طمع، دامیننس بیت‌کوین و جریان پول ETF بیت‌کوین.
 
-🔗 Live (after Pages is enabled): `https://<user>.github.io/market-maker/`
+نه کارت شیشه‌ای (frosted glass) روی یک صفحه، هر کارت فقط یک کلمه: **خرید، فروش یا نگهداری**.
 
-## How it works
+🔗 **Live:** https://pouryaaryanpour.github.io/market-maker/
+
+## کارت‌ها
+
+| کارت | خوانش سیگنال |
+|---|---|
+| Dollar / Tether | ترکیب واگرایی تتر، بازده 10 ساله آمریکا، DXY، نفت، VIX، روند سکه و تنش ژئوپلیتیک |
+| Gold (global) | روند ۲۰ روزه و میانگین‌های متحرک اونس، DXY و بازده اوراق (معکوس) |
+| Coin · Emami | روند سکه + مومنتوم حباب سکه نسبت به ارزش ذوب |
+| Mesghal · مثقال | روند مثقال و طلای ۱۸ داخلی |
+| Gold 18k · ایران | روند طلای ۱۸ داخلی + ارزش ذوب (اونس × دلار × عیار) |
+| Gold / Silver Ratio | بالای ۷۰: فروش طلا / خرید نقره · زیر ۵۵: خرید طلا / فروش نقره · بین آن‌ها: نگهداری |
+| Fear & Greed | ترس (≤45): خرید · طمع شدید (≥76): فروش |
+| BTC Dominance | زیر ۵۰٪: خرید (فصل آلت‌کوین) · بالای ۶۰٪: فروش |
+| BTC ETF Net Flow | میانگین ۵ روزه ورود پول: بالای +100M$ خرید · زیر ‎−100M$‎ فروش |
+
+## نحوه کار
 
 ```
 TradingView / TGJU / Wallex / CNBC / Binance / RSS headlines
-        → normalized scores [-1,+1] (signal_engine.py)
-        → weighted blend per asset
-        → BUY / SELL / HOLD + confidence
+        → امتیاز نرمال‌شده [-1,+1] برای هر ورودی (signal_engine.py)
+        → ترکیب وزن‌دار برای هر دارایی (وزن و جهت جداگانه برای هر دارایی)
+        → BUY / SELL / HOLD + درصد اطمینان
 ```
 
-- `fetch_market.js` — TradingView history (gold, silver, DXY, WTI, Brent, VIX, SPX, BTC)
-- `fetch_gold_silver.js` — gold/silver ratio (>70: sell gold/buy silver · <55: buy gold/sell silver)
-- `fetch_iran_gold.py` — TGJU history for sekee / sekeb / geram18 / mesghal + melt-value premiums
-- `fetch_macro_extra.py` — Fear & Greed, BTC dominance, BTC ETF flow
-- `signal_engine.py` — the weighted engine; writes `signal.json`
-- `index.html` / `style.css` / `app.js` — static frosted-glass page (GitHub Pages, no build step)
+- امتیاز کامپوزیت `≥ +0.16` → **BUY** · `≤ −0.16` → **SELL** · بین آن‌ها → **HOLD**
+- اطمینان = سهم وزن ورودی‌هایی که دیتای زنده داشتند؛ اگر کمتر از `0.30` باشد، سیگنال اجباری **HOLD** می‌شود تا دیتای ناقص به‌جای سیگنال مطمئن جا زده نشود.
+- هر منبع داده مستقل است و موتور در نبود هر منبع، با بقیه ورودی‌ها ادامه می‌دهد و ورودی‌های زنده را گزارش می‌کند.
 
-Confidence = fraction of total input weight that had live data. Below 0.30 the verdict is forced to HOLD.
+## آپدیت — فقط GitHub Actions
 
-## Refresh schedule — GitHub Actions only
+سرور یا کرون لوکال وجود ندارد. ورک‌فلوی `.github/workflows/refresh.yml` روزی **دو بار** اجرا می‌شود:
 
-The workflow (`.github/workflows/refresh.yml`) runs **twice a day**:
-
-| Tehran time | UTC cron |
+| ساعت تهران | کرون UTC |
 |---|---|
-| 12:00 | `30 8 * * *` |
-| 00:00 | `30 20 * * *` |
+| **۱۲:۰۰ ظهر** | `30 8 * * *` |
+| **۰۰:۰۰ شب** | `30 20 * * *` |
 
-GitHub cron is UTC (Tehran = UTC+3:30, no DST); scheduled runs may be delayed a few minutes.
-`TWELVE_DATA_KEY` is an optional repository secret — without it the engine falls back to CNBC quotes.
+کرون گیت‌هاب به وقت UTC است (تهران ‎UTC+3:30‎ و بدون تغییر ساعت تابستانی)؛ شروع ران ممکن است چند دقیقه با تأخیر باشد. هر ران فایل‌های JSON را بازتولید و با یک کامیت خودکار ثبت می‌کند؛ GitHub Pages هم همان نسخه را سرو می‌کند. بالای صفحه شمارش معکوس تا آپدیت بعدی (به وقت تهران) نمایش داده می‌شود.
 
-## Run locally
+کلید `TWELVE_DATA_KEY` (اختیاری) را می‌توان به‌عنوان Repository Secret تعریف کرد؛ موتور منبع TwelveData را فقط از روی env/secret می‌خواند و در نبود آن از قول‌های CNBC استفاده می‌کند.
+
+## ساختار فایل‌ها
+
+```
+market-maker/
+├── index.html                 # صفحه استاتیک — نه کارت شیشه‌ای
+├── style.css                  # تم شیشه‌ای (backdrop-blur) و حالت‌های BUY/SELL/HOLD
+├── app.js                     # واکشی signal.json و data/*.json + شمارش معکوس آپدیت بعدی
+├── signal.json                # خروجی موتور (توسط Actions تولید و کامیت می‌شود)
+├── market_history.json        # تاریخچه TradingView
+├── iran_gold.json             # تاریخچه TGJU (سکه/مثقال/طلای ۱۸)
+├── data/
+│   ├── gold_silver.json       # نسبت طلا به نقره
+│   └── macro_extra.json       # Fear & Greed / دامیننس / ETF Flow
+├── signal_engine.py           # موتور وزن‌دهی و تولید سیگنال
+├── fetch_market.js            # واکشی تاریخچه از TradingView
+├── fetch_gold_silver.js       # نسبت طلا به نقره از TradingView
+├── fetch_iran_gold.py         # واکشی ابزارهای طلای ایران از TGJU + ارزش ذوب و حباب
+├── fetch_macro_extra.py       # Fear & Greed، دامیننس بیت‌کوین و ETF Flow
+└── .github/workflows/refresh.yml
+```
+
+منابع داده: TradingView (بدون کلید)، TGJU، Wallex، CNBC، Binance و RSS تیترهای BBC / Al Jazeera / Guardian برای اسکور تنش ژئوپلیتیک.
+
+## اجرای لوکال
 
 ```bash
 npm ci
@@ -47,9 +78,9 @@ node fetch_gold_silver.js
 python3 fetch_iran_gold.py
 python3 fetch_macro_extra.py
 python3 signal_engine.py --print
-python3 -m http.server 8000   # open http://localhost:8000
+python3 -m http.server 8000   # سپس http://localhost:8000
 ```
 
-## Disclaimer
+## سلب مسئولیت
 
-Mechanical indicator, not financial advice.
+یک اندیکاتور مکانیکی بر اساس داده‌های عمومی بازار و اخبار، با مجموعه قوانین ثابت — **توصیه مالی نیست** و بازار می‌تواند خلاف هر قانون مکانیکی حرکت کند.

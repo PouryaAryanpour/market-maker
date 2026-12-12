@@ -50,6 +50,10 @@ jobs:
         continue-on-error: true
         run: node fetch_gold_silver.js
 
+      - name: Fetch gold/copper ratio (TradingView)
+        continue-on-error: true
+        run: node fetch_gold_copper.js
+
       - name: Fetch Iranian gold (TGJU)
         continue-on-error: true
         run: python3 fetch_iran_gold.py

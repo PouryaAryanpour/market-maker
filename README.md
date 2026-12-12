@@ -2,7 +2,7 @@
 
 **One verdict per asset: BUY, SELL or HOLD** — دلار، طلا، سکه امامی، مثقال و طلای ۱۸ عیار ایران، به‌علاوه نسبت طلا به نقره، شاخص ترس و طمع، دامیننس بیت‌کوین و جریان پول ETF بیت‌کوین.
 
-نه کارت شیشه‌ای (frosted glass) روی یک صفحه، هر کارت فقط یک کلمه: **خرید، فروش یا نگهداری**.
+ده کارت شیشه‌ای (frosted glass) روی یک صفحه، هر کارت فقط یک کلمه: **خرید، فروش یا نگهداری**.
 
 🔗 **Live:** https://pouryaaryanpour.github.io/market-maker/
 
@@ -16,6 +16,7 @@
 | Mesghal · مثقال | روند مثقال و طلای ۱۸ داخلی |
 | Gold 18k · ایران | روند طلای ۱۸ داخلی + ارزش ذوب (اونس × دلار × عیار) |
 | Gold / Silver Ratio | بالای ۷۰: فروش طلا / خرید نقره · زیر ۵۵: خرید طلا / فروش نقره · بین آن‌ها: نگهداری |
+| Gold / Copper Ratio · نسبت طلا به مس | روندی/وارونگی: نسبت زیر میانگین ۲۰ روزه و در حال افت (‎>2%‎ در ۲۰ روز) = خرید (آغاز وارونگی به ریسک‌پذیری)؛ بالای میانگین و در حال رشد = فروش (فشار رکودی)؛ وگرنه نگهداری |
 | Fear & Greed | ترس (≤45): خرید · طمع شدید (≥76): فروش |
 | BTC Dominance | زیر ۵۰٪: خرید (فصل آلت‌کوین) · بالای ۶۰٪: فروش |
 | BTC ETF Net Flow | میانگین ۵ روزه ورود پول: بالای +100M$ خرید · زیر ‎−100M$‎ فروش |
@@ -58,10 +59,12 @@ market-maker/
 ├── iran_gold.json             # تاریخچه TGJU (سکه/مثقال/طلای ۱۸)
 ├── data/
 │   ├── gold_silver.json       # نسبت طلا به نقره
+│   ├── gold_copper.json       # نسبت طلا به مس (وارونگی)
 │   └── macro_extra.json       # Fear & Greed / دامیننس / ETF Flow
 ├── signal_engine.py           # موتور وزن‌دهی و تولید سیگنال
 ├── fetch_market.js            # واکشی تاریخچه از TradingView
 ├── fetch_gold_silver.js       # نسبت طلا به نقره از TradingView
+├── fetch_gold_copper.js       # نسبت طلا به مس (COMEX) — نشونه وارونگی
 ├── fetch_iran_gold.py         # واکشی ابزارهای طلای ایران از TGJU + ارزش ذوب و حباب
 ├── fetch_macro_extra.py       # Fear & Greed، دامیننس بیت‌کوین و ETF Flow
 └── .github/workflows/refresh.yml
@@ -75,6 +78,7 @@ market-maker/
 npm ci
 node fetch_market.js
 node fetch_gold_silver.js
+node fetch_gold_copper.js
 python3 fetch_iran_gold.py
 python3 fetch_macro_extra.py
 python3 signal_engine.py --print

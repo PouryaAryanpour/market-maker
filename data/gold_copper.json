@@ -1,0 +1,37 @@
+{
+  "fetched_at": "2026-12-12T14:41:01.413Z",
+  "source": "tradingview",
+  "gold": {
+    "last": 3743.7,
+    "chg_5d_pct": -1.047,
+    "chg_20d_pct": -3.645,
+    "chg_60d_pct": -14.91,
+    "ma20": 3718.215000000001,
+    "ma50": 3940.586,
+    "n": 120,
+    "symbol": "COMEX:GC1!",
+    "label": "اونس طلا (COMEX)"
+  },
+  "copper": {
+    "last": 5.464,
+    "chg_5d_pct": -3.386,
+    "chg_20d_pct": -11.814,
+    "chg_60d_pct": -17.976,
+    "ma20": 5.638275000000001,
+    "ma50": 6.167280000000002,
+    "n": 120,
+    "symbol": "COMEX:HG1!",
+    "label": "مس جهانی (COMEX)"
+  },
+  "ratio": 685.16,
+  "ratio_chg_20d_pct": 9.264,
+  "ratio_ma20": 659.71,
+  "ratio_ma50": 640.27,
+  "ratio_above_ma20": true,
+  "ratio_percentile_120d": 94.2,
+  "n_aligned": 120,
+  "signal": "SELL",
+  "signal_fa": "فروش",
+  "zone": "sell",
+  "advice": "نسبت طلا به مس در حال رشد و بالای میانگین ۲۰ روزه است — فشار ریسک‌گریزی و رکودی در حال تشدید"
+}

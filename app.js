@@ -58,6 +58,24 @@
     });
   }
 
+  function loadGoldCopper() {
+    fetchJSON('data/gold_copper.json').then(function (d) {
+      var v = document.getElementById('gc-verdict');
+      if (!d || !d.ratio) { v.textContent = '—'; return; }
+      v.textContent = d.signal_fa || d.signal;
+      document.getElementById('gc-conf').textContent = d.ratio.toFixed(1);
+      var chg = (d.ratio_chg_20d_pct === null || d.ratio_chg_20d_pct === undefined)
+        ? '—' : (d.ratio_chg_20d_pct > 0 ? '+' : '') + Number(d.ratio_chg_20d_pct).toFixed(1) + '%';
+      document.getElementById('gc-meta').innerHTML =
+        'طلا: ' + d.gold.last.toFixed(2) + ' USD  |  مس: ' + d.copper.last.toFixed(3) + ' USD' +
+        '<br>تغییر ۲۰ روزه نسبت: ' + chg + ' — ' + (d.advice || '');
+      document.getElementById('gc-card').setAttribute('data-state', d.zone || String(d.signal || 'hold').toLowerCase());
+    }).catch(function () {
+      document.getElementById('gc-verdict').textContent = 'OFFLINE';
+      document.getElementById('gc-card').setAttribute('data-state', 'error');
+    });
+  }
+
   /* --- extra macro cards (Fear & Greed / BTC dominance / BTC ETF flow) --- */
   var MACRO_CARDS = [
     {
@@ -151,10 +169,12 @@
 
   loadSignal();
   loadGoldSilver();
+  loadGoldCopper();
   loadMacroExtra();
   tickNextUpdate();
   setInterval(loadSignal, 5 * 60 * 1000);
   setInterval(loadGoldSilver, 5 * 60 * 1000);
+  setInterval(loadGoldCopper, 5 * 60 * 1000);
   setInterval(loadMacroExtra, 5 * 60 * 1000);
   setInterval(tickNextUpdate, 60 * 1000);
 })();

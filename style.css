@@ -91,7 +91,7 @@ h1{font-size:clamp(1.5rem,3.6vw,2.4rem);font-weight:800;letter-spacing:.16em;col
 .card[data-state=error] .verdict{color:#7c8aa0;font-size:clamp(1.5rem,4vw,2.2rem)}
 
 /* gold/silver + extra macro cards */
-.gold-silver .verdict,#fng-card .verdict,#dom-card .verdict,#etf-card .verdict{font-size:clamp(2.2rem,7vw,4.4rem);letter-spacing:.02em}
+.gold-silver .verdict,#gc-card .verdict,#fng-card .verdict,#dom-card .verdict,#etf-card .verdict{font-size:clamp(2.2rem,7vw,4.4rem);letter-spacing:.02em}
 .gold-silver[data-state=overvalued]{border-color:rgba(248,113,113,.5);background:linear-gradient(135deg, rgba(248,113,113,.16), rgba(255,255,255,.04) 55%)}
 .gold-silver[data-state=overvalued] .verdict{color:var(--sell);text-shadow:0 0 38px rgba(248,113,113,.4)}
 .gold-silver[data-state=undervalued]{border-color:rgba(74,222,128,.5);background:linear-gradient(135deg, rgba(74,222,128,.16), rgba(255,255,255,.04) 55%)}

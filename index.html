@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market Maker — Buy or Sell: Dollar, Gold, Coin, Mesghal</title>
+<meta name="description" content="One verdict per asset — BUY, SELL or HOLD — for the Iranian dollar, gold, Emami coin, mesghal and 18k gold, from live market, macro and geopolitical data. Refreshed twice daily at 12:00 and 00:00 Tehran time.">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Market Maker — Buy or Sell">
+<meta property="og:description" content="One verdict per asset for the Iranian market: dollar, gold, coin, mesghal, gold 18k.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- vibrant backdrop blobs: what the glass blur refracts -->
+<div class="bg" aria-hidden="true"><i class="orb orb-a"></i><i class="orb orb-b"></i><i class="orb orb-c"></i></div>
+
+<main class="stage" id="stage">
+  <header class="top glass">
+    <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span> Twice daily · 12:00 &amp; 00:00 Tehran</p>
+    <h1>MARKET MAKER</h1>
+    <p class="sub" id="stamp">loading…</p>
+    <p class="hint">BUY · SELL · HOLD — mechanical read of market, macro and geopolitical conditions</p>
+    <p class="next" id="next-update" aria-live="polite"></p>
+  </header>
+
+  <section class="verdicts" id="verdicts">
+    <article class="card glass" data-key="asset_dollar" data-state="loading">
+      <div class="card-head"><span class="asset">Dollar / Tether</span><span class="conf"></span></div>
+      <div class="verdict">—</div>
+    </article>
+
+    <article class="card glass" data-key="asset_gold" data-state="loading">
+      <div class="card-head"><span class="asset">Gold · global</span><span class="conf"></span></div>
+      <div class="verdict">—</div>
+    </article>
+
+    <article class="card glass" data-key="asset_coin" data-state="loading">
+      <div class="card-head"><span class="asset">Coin · Emami</span><span class="conf"></span></div>
+      <div class="verdict">—</div>
+    </article>
+
+    <article class="card glass" data-key="asset_meshgal" data-state="loading">
+      <div class="card-head"><span class="asset">Mesghal · <span lang="fa">مثقال</span></span><span class="conf"></span></div>
+      <div class="verdict">—</div>
+    </article>
+
+    <article class="card glass wide" data-key="asset_gold18" data-state="loading">
+      <div class="card-head"><span class="asset">Gold 18k · per gram · <span lang="fa">ایران</span></span><span class="conf"></span></div>
+      <div class="verdict">—</div>
+    </article>
+
+    <article class="card glass wide gold-silver" id="gs-card" data-state="loading">
+      <div class="card-head">
+        <span class="asset">Gold / Silver Ratio · <span lang="fa">نسبت طلا به نقره</span></span>
+        <span class="conf" id="gs-conf"></span>
+      </div>
+      <div class="verdict" id="gs-verdict">—</div>
+      <div class="gs-meta" id="gs-meta"></div>
+    </article>
+
+    <article class="card glass" id="fng-card" data-state="loading">
+      <div class="card-head">
+        <span class="asset">Fear &amp; Greed · <span lang="fa">ترس و طمع</span></span>
+        <span class="conf" id="fng-conf"></span>
+      </div>
+      <div class="verdict" id="fng-verdict">—</div>
+      <div class="gs-meta" id="fng-meta"></div>
+    </article>
+
+    <article class="card glass" id="dom-card" data-state="loading">
+      <div class="card-head">
+        <span class="asset">BTC Dominance · <span lang="fa">دومینیانس</span></span>
+        <span class="conf" id="dom-conf"></span>
+      </div>
+      <div class="verdict" id="dom-verdict">—</div>
+      <div class="gs-meta" id="dom-meta"></div>
+    </article>
+
+    <article class="card glass wide" id="etf-card" data-state="loading">
+      <div class="card-head">
+        <span class="asset">BTC ETF Net Flow · <span lang="fa">ورود و خروج پول</span></span>
+        <span class="conf" id="etf-conf"></span>
+      </div>
+      <div class="verdict" id="etf-verdict">—</div>
+      <div class="gs-meta" id="etf-meta"></div>
+    </article>
+  </section>
+
+  <footer class="foot glass">
+    <span id="age"></span>
+    <span class="dot">•</span>
+    <span>Iran market · geopolitics · macro</span>
+    <span class="dot">•</span>
+    <span>not financial advice</span>
+  </footer>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

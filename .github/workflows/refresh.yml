@@ -1,0 +1,97 @@
+name: Refresh market data
+
+# Regenerates every data JSON twice a day and commits the result so the
+# GitHub Pages site stays fresh with no server.
+# Schedule (GitHub cron is UTC; Tehran is UTC+3:30, no DST since 2022):
+#   12:00 Tehran  = 08:30 UTC
+#   00:00 Tehran  = 20:30 UTC
+# Note: GitHub may delay scheduled runs by a few minutes under load.
+
+on:
+  schedule:
+    - cron: '30 8,20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-market-maker
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Each fetcher degrades independently (the engine reports which inputs
+      # were live), so a single dead feed must not block the whole refresh.
+      - name: Fetch market history (TradingView)
+        continue-on-error: true
+        run: node fetch_market.js
+
+      - name: Fetch gold/silver ratio (TradingView)
+        continue-on-error: true
+        run: node fetch_gold_silver.js
+
+      - name: Fetch Iranian gold (TGJU)
+        continue-on-error: true
+        run: python3 fetch_iran_gold.py
+
+      - name: Fetch extra macro indicators
+        continue-on-error: true
+        run: python3 fetch_macro_extra.py
+
+      - name: Regenerate the signal
+        run: python3 signal_engine.py --print
+
+      - name: Commit data files
+        run: |
+          set -euo pipefail
+          git config user.name 'market-maker-bot'
+          git config user.email 'market-maker-bot@users.noreply.github.com'
+          git add -A
+          if git diff --cached --quiet; then
+            echo "NO_CHANGE — nothing to commit"
+            exit 0
+          fi
+          git commit -m "chore: refresh signal $(TZ='Asia/Tehran' date '+%Y-%m-%d %H:%M') Tehran"
+          git push
+
+      - name: Report
+        if: always()
+        run: |
+          {
+            echo "### Signal refresh"
+            echo ""
+            if [ -f signal.json ]; then
+              python3 - <<'PY'
+          import json
+          d = json.load(open('signal.json'))
+          print("generated:", d.get('generated_at_display'))
+          for k in ("asset_dollar", "asset_gold", "asset_coin", "asset_meshgal", "asset_gold18"):
+              a = d.get(k) or {}
+              print(f"  {k:<16} {str(a.get('verdict')):<5} score={a.get('score')} conf={a.get('confidence')}")
+          if d.get('errors'):
+              print("errors:", d['errors'])
+          PY
+            else
+              echo "signal.json missing"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

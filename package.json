@@ -1,0 +1,13 @@
+{
+  "name": "market-maker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Market Maker — BUY/SELL/HOLD signal dashboard, refreshed twice daily by GitHub Actions (12:00 & 00:00 Tehran)",
+  "scripts": {
+    "fetch": "node fetch_market.js",
+    "probe": "node fetch_market.js --probe"
+  },
+  "dependencies": {
+    "@mathieuc/tradingview": "^3.5.2"
+  }
+}

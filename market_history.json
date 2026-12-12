@@ -1,6 +1,6 @@
 {
   "source": "tradingview",
-  "fetched_at": "2026-12-12T11:50:11.414Z",
+  "fetched_at": "2026-12-12T13:50:33.170Z",
   "series": {
     "gold": {
       "last": 3732.055,
@@ -94,12 +94,12 @@
       "label": "S&P 500 (SP)"
     },
     "btc": {
-      "last": 47729.74,
-      "chg_5d_pct": 0.636,
-      "chg_20d_pct": -22.101,
-      "chg_60d_pct": -42.611,
-      "ma20": 53717.708,
-      "ma50": 65086.0014,
+      "last": 47859.68,
+      "chg_5d_pct": 0.91,
+      "chg_20d_pct": -21.889,
+      "chg_60d_pct": -42.455,
+      "ma20": 53724.205,
+      "ma50": 65088.6002,
       "above_ma20": false,
       "above_ma50": false,
       "n": 120,

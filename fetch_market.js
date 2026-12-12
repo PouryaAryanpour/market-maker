@@ -17,9 +17,24 @@ const SYMBOLS = [
   { key: 'vix',    symbol: 'CBOE:VIX',     label: 'VIX (CBOE)' },
   { key: 'spx',    symbol: 'SP:SPX',       label: 'S&P 500 (SP)' },
   { key: 'btc',    symbol: 'BINANCE:BTCUSDT', label: 'Bitcoin (Binance)' },
+  { key: 'us3m',  symbol: 'TVC:US03MY', label: 'US 3M yield (%)', yieldSeries: true },
+  { key: 'us2y',  symbol: 'TVC:US02Y',  label: 'US 2Y yield (%)', yieldSeries: true },
+  { key: 'us5y',  symbol: 'TVC:US05Y',  label: 'US 5Y yield (%)', yieldSeries: true },
+  { key: 'us10y', symbol: 'TVC:US10Y',  label: 'US 10Y yield (%)', yieldSeries: true },
 ];
 
 const RANGE = 120;   // ~6 months of daily bars
+
+// Yields are quoted in percentage points. Keep bar dates for curve alignment.
+function yieldStats(periods) {
+  const valid = periods.filter(p => Number.isFinite(p.close) && Number.isFinite(p.time) && p.time > 0);
+  if (!valid.length || valid[0] !== periods[0]) return null;
+  const history = valid.map(p => ({
+    date: new Date(p.time * 1000).toISOString().slice(0, 10),
+    yield_pct: p.close,
+  }));
+  return { last: history[0].yield_pct, as_of: history[0].date, unit: 'percent', history };
+}
 
 function stats(periods) {
   // TradingView returns NEWEST FIRST
@@ -61,14 +76,15 @@ function stats(periods) {
         await new Promise(r => setTimeout(r, 2200));
         const periods = chart.periods || [];
         if (periods.length) {
-          st = stats(periods);
+          st = s.yieldSeries ? yieldStats(periods) : stats(periods);
           if (st) ok = true;
         }
       } catch (e) { /* try again */ }
     }
     if (ok) {
       out.series[s.key] = { ...st, symbol: s.symbol, label: s.label };
-      console.log(`  OK    ${s.key.padEnd(6)} ${s.symbol.padEnd(20)} last=${st.last} 20d=${st.chg_20d_pct}% >ma20=${st.above_ma20} >ma50=${st.above_ma50}`);
+      if (s.yieldSeries) console.log(`  OK    ${s.symbol} ${st.last}% (${st.as_of})`);
+      else console.log(`  OK    ${s.key.padEnd(6)} ${s.symbol.padEnd(20)} last=${st.last} 20d=${st.chg_20d_pct}% >ma20=${st.above_ma20} >ma50=${st.above_ma50}`);
     } else {
       console.log(`  FAIL  ${s.key.padEnd(6)} ${s.symbol}`);
     }

@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-12T17:21:10.199186+03:30",
-  "generated_at_display": "2026-12-12 17:21 Iran",
+  "generated_at": "2026-12-13T12:21:19.208285+03:30",
+  "generated_at_display": "2026-12-13 12:21 Iran",
   "asset_dollar": {
     "label": "Dollar / Tether",
     "verdict": "HOLD",
-    "score": 0.109,
+    "score": 0.06,
     "confidence": 0.97,
-    "reason": "score +0.11",
+    "reason": "score +0.06",
     "inputs_used": [
       "usdt_wedge",
       "us10y",
@@ -26,9 +26,9 @@
   "asset_gold": {
     "label": "Gold (ounce + 18k)",
     "verdict": "HOLD",
-    "score": 0.106,
+    "score": 0.054,
     "confidence": 0.93,
-    "reason": "score +0.11",
+    "reason": "score +0.05",
     "inputs_used": [
       "usdt_wedge",
       "us10y",
@@ -48,9 +48,9 @@
   "asset_coin": {
     "label": "Coin (Emami)",
     "verdict": "BUY",
-    "score": 0.455,
+    "score": 0.215,
     "confidence": 1.0,
-    "reason": "score +0.46",
+    "reason": "score +0.21",
     "inputs_used": [
       "coin_trend",
       "coin_premium",
@@ -67,9 +67,9 @@
   "asset_meshgal": {
     "label": "Mesghal",
     "verdict": "BUY",
-    "score": 0.348,
+    "score": 0.275,
     "confidence": 1.0,
-    "reason": "score +0.35",
+    "reason": "score +0.28",
     "inputs_used": [
       "mesghal_trend",
       "gold18_trend",
@@ -86,9 +86,9 @@
   "asset_gold18": {
     "label": "Gold 18k (per gram)",
     "verdict": "BUY",
-    "score": 0.322,
+    "score": 0.284,
     "confidence": 1.0,
-    "reason": "score +0.32",
+    "reason": "score +0.28",
     "inputs_used": [
       "gold18_trend",
       "mesghal_trend",
@@ -103,9 +103,9 @@
     "inputs_total": 9
   },
   "raw": {
-    "usdt_toman": 291710.0,
-    "usd_free_toman": 286700.0,
-    "usdt_premium_pct": 1.75,
+    "usdt_toman": 295805.0,
+    "usd_free_toman": 290280.0,
+    "usdt_premium_pct": 1.9,
     "gold_oz_usd": 3732.055,
     "gold_20d_pct": -3.93,
     "us10y": 4.895,
@@ -115,29 +115,29 @@
     "vix": 23.25,
     "vix_20d_pct": 24.33,
     "spx": 7066.17,
-    "btc": 47842.58,
-    "coin_emami_toman": 262610000.0,
-    "coin_emami_20d_pct": 4.625,
-    "coin_premium_pct": 25.15,
-    "coin_premium_20d_ago_pct": 14.92,
-    "mesghal_toman": 113695000.0,
-    "mesghal_20d_pct": 6.661,
-    "mesghal_premium_pct": 1.74,
+    "btc": 48419.36,
+    "coin_emami_toman": 256180000.0,
+    "coin_emami_20d_pct": 2.333,
+    "coin_premium_pct": 20.58,
+    "coin_premium_20d_ago_pct": 13.2,
+    "mesghal_toman": 110495000.0,
+    "mesghal_20d_pct": 4.69,
+    "mesghal_premium_pct": -2.35,
     "gold18_toman": 26247300.0,
     "gold18_20d_pct": 6.844,
-    "gold18_premium_pct": 1.73,
-    "coin_bahar_toman": 258030000.0,
-    "melt_gold18_toman": 25800477.0,
-    "melt_coin_toman": 209835277.0,
-    "melt_meshgal_toman": 111755281.0,
+    "gold18_premium_pct": 0.48,
+    "coin_bahar_toman": 252180000.0,
+    "melt_gold18_toman": 26122645.0,
+    "melt_coin_toman": 212455473.0,
+    "melt_meshgal_toman": 113150760.0,
     "escalation_score": 1.0,
     "headlines_scanned": 28
   },
   "headline_samples": [
     "Iran may reopen strait of Hormuz if US accepts its nuclear rights, says UN secretary general",
+    "Iran war live: Araghchi arrives in Libya; Houthi drone downed near Riyadh",
     "Men accused of orchestrating Iran-linked antisemitic attacks in Sydney and Melbourne named and sanctioned",
-    "Iran in public shutdown over flu outbreak and gas shortages",
-    "Inside Saudi Arabia, Houthi attacks test kingdom's image of security"
+    "Iran in public shutdown over flu outbreak and gas shortages"
   ],
   "errors": []
 }

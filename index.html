@@ -116,6 +116,22 @@
       <ul class="gs-meta" id="macro-market-values"></ul>
       <p class="gs-meta">Change vs. five daily bars earlier · latest bar may be incomplete · no trade signal</p>
     </article>
+    <article class="card glass wide" id="nq-plan-card" aria-labelledby="nq-plan-title">
+      <div class="card-head"><h2 class="asset" id="nq-plan-title" style="margin:0">NQ scenario · <span lang="fa">سناریوی نزدک</span></h2></div>
+      <p class="gs-meta" id="nq-plan-help">Manual check only. Use the same dated CME NQ futures contract for all values, not NDX or a continuous contract. Enter the last completed 15-minute close in your device time zone. Inputs are not sent or saved.</p>
+      <form id="nq-plan-form" aria-describedby="nq-plan-help" novalidate>
+        <p><label>Contract <input name="contract" type="text" maxlength="7" placeholder="NQH27" autocomplete="off"></label></p>
+        <p><label>Scenario <select name="side"><option value="">Select</option><option value="up">Upside</option><option value="down">Downside</option></select></label></p>
+        <p><label>Confirmation level <input name="confirm" type="number" step="0.25" min="0.25"></label></p>
+        <p><label>Invalidation level <input name="invalidate" type="number" step="0.25" min="0.25"></label></p>
+        <p><label>Last 15-minute close <input name="price" type="number" step="0.25" min="0.25"></label></p>
+        <p><label>Candle close time <input name="closed" type="datetime-local"></label></p>
+        <button type="submit" disabled>Check scenario</button>
+      </form>
+      <p id="nq-plan-status" class="gs-meta" role="status">Wait · no completed NQ candle entered</p>
+      <p id="nq-plan-event" class="gs-meta">Next selected event: checking calendar…</p>
+      <p class="gs-meta">Not a live feed, trade recommendation or order. This checks one close, not prior breaks or session validity.</p>
+    </article>
   </section>
 
   <footer class="foot glass">
@@ -130,5 +146,6 @@
 <script src="app.js"></script>
 <script src="treasury_curve.js"></script>
 <script src="macro_context.js"></script>
+<script src="nq_scenario.js"></script>
 </body>
 </html>

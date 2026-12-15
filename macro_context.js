@@ -25,6 +25,8 @@
   upcoming.replaceChildren(...next.map(event => {
     const item = line(event.label + " · " + tehran.format(new Date(event.at)) + " · ");
     const link = document.createElement("a");
+    item.dataset.eventAt = event.at;
+    item.dataset.eventLabel = event.label;
     link.href = event.url;
     link.style.color = "inherit";
     link.textContent = event.source;
@@ -47,6 +49,8 @@
       const available = changes.filter(Number.isFinite).length;
       const coverage = available === 4 ? "" : available ? " · Incomplete market data" : " · No usable market data";
       const stale = hours > staleHours ? " · Stale snapshot" : "";
+      status.dataset.fetchedAt = data.fetched_at;
+      status.dataset.complete = String(available === 4);
       status.textContent = "TradingView snapshot fetched " + tehran.format(new Date(fetched)) + " Tehran" + stale + coverage;
       values.replaceChildren(...markets.map(([, label], i) => {
         const change = changes[i];

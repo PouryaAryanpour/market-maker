@@ -65,13 +65,18 @@ def refresh(output, today, fetch=fetch_month):
     if row is None:
         raise ValueError("No official Treasury yield rows")
     day, rates = row
-    if output.exists():
-        existing = date.fromisoformat(json.loads(output.read_text(encoding="utf-8"))["as_of"])
-        if day < existing:
-            raise ValueError(f"Refusing to replace {existing} with older data from {day}")
     result = {"source": "us_treasury_par_yield_curve", "as_of": day.isoformat(),
               "fetched_at": datetime.now(timezone.utc).isoformat(),
               "unit": "percent", "yields": rates}
+    if output.exists():
+        saved = json.loads(output.read_text(encoding="utf-8"))
+        existing = date.fromisoformat(saved["as_of"])
+        if day < existing:
+            raise ValueError(f"Refusing to replace {existing} with older data from {day}")
+        # A new check time alone is not a new curve. Keep the existing bytes.
+        keys = ("source", "as_of", "unit", "yields")
+        if all(saved.get(key) == result[key] for key in keys):
+            return saved
     output.parent.mkdir(parents=True, exist_ok=True)
     temp_name = None
     try:

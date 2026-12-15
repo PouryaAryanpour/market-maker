@@ -34,6 +34,17 @@ class TreasuryTest(unittest.TestCase):
         self.assertEqual(result["yields"], {"3m": 4.39, "2y": 4.72, "5y": 4.70, "10y": 4.86})
         self.assertEqual(json.loads(self.output.read_text()), result)
 
+    def test_unchanged_curve_preserves_bytes_and_same_date_correction_writes(self):
+        first = refresh(self.output, DAY, lambda _: feed(("2026-12-14", VALUES)))
+        before = self.output.read_bytes()
+        same = refresh(self.output, DAY, lambda _: feed(("2026-12-14", VALUES)))
+        self.assertEqual(same, first)
+        self.assertEqual(self.output.read_bytes(), before)
+        corrected = dict(VALUES, BC_10YEAR="4.87")
+        result = refresh(self.output, DAY, lambda _: feed(("2026-12-14", corrected)))
+        self.assertEqual(result["yields"]["10y"], 4.87)
+        self.assertNotEqual(self.output.read_bytes(), before)
+
     def test_incomplete_latest_preserves_output(self):
         original = refresh(self.output, DAY, lambda _: feed(("2026-12-11", VALUES)))
         incomplete = dict(VALUES, BC_10YEAR="")

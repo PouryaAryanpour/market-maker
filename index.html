@@ -105,6 +105,17 @@
       <p class="gs-meta" id="treasury-2y">10Y − 2Y: —</p>
       <p class="gs-meta">Official daily snapshot · not an input to BUY / SELL / HOLD</p>
     </article>
+    <article class="card glass wide" id="macro-calendar-card" aria-labelledby="macro-calendar-title">
+      <div class="card-head"><h2 class="asset" id="macro-calendar-title" style="margin:0">U.S. macro calendar · <span lang="fa">تقویم اقتصاد کلان</span></h2></div>
+      <p class="gs-meta">Selected releases · Tehran time · verify revisions with the source</p>
+      <ul class="gs-meta" aria-live="polite" id="macro-events"><li>Loading schedule…</li></ul>
+    </article>
+    <article class="card glass wide" id="macro-market-card" aria-labelledby="macro-market-title">
+      <div class="card-head"><h2 class="asset" id="macro-market-title" style="margin:0">Market context · <span lang="fa">زمینهٔ بازار</span></h2></div>
+      <p class="gs-meta" aria-live="polite" id="macro-market-status">Loading saved market data…</p>
+      <ul class="gs-meta" id="macro-market-values"></ul>
+      <p class="gs-meta">Change vs. five daily bars earlier · latest bar may be incomplete · no trade signal</p>
+    </article>
   </section>
 
   <footer class="foot glass">
@@ -118,5 +129,6 @@
 
 <script src="app.js"></script>
 <script src="treasury_curve.js"></script>
+<script src="macro_context.js"></script>
 </body>
 </html>

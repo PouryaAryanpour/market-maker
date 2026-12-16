@@ -128,7 +128,7 @@ jobs:
           print("generated:", d.get('generated_at_display'))
           for k in ("asset_dollar", "asset_gold", "asset_coin", "asset_meshgal", "asset_gold18"):
               a = d.get(k) or {}
-              print(f"  {k:<16} {str(a.get('verdict')):<5} score={a.get('score')} conf={a.get('confidence')}")
+              print(f"  {k:<16} {str(a.get('verdict')):<5} score={a.get('score')} coverage={a.get('data_coverage')}")
           if d.get('errors'):
               print("errors:", d['errors'])
           PY

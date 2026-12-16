@@ -28,15 +28,14 @@ def ema_series(values, n=N):
     return result
 
 
-def signal_votes(data):
+def valuation_filter(data):
+    """Common date-aligned daily FX×ounce gate; missing means ineligible."""
     gold = data["gold18"]
     by_usd = {r["date"]: r["close"] for r in data["usd"]}
     by_ounce = {r["date"]: r["close"] for r in data["ounce"]}
     joint = sorted(by_usd.keys() & by_ounce.keys())
     implied = [by_usd[d] * by_ounce[d] for d in joint]
-    prices = [r["close"] for r in gold]
-    ema = ema_series(prices)
-    votes = {name: {} for name in NAMES}
+    gate = {}
     for i in range(WARMUP, len(gold)):
         day = gold[i]["date"]
         now = datetime.combine(date.fromisoformat(day), time.min, tzinfo=IRAN)
@@ -50,6 +49,17 @@ def signal_votes(data):
         # Same valuation filter for every experimental rule. Date-only
         # archive matching is not a guarantee of matching intraday times.
         filt = implied[j-1] > mean(implied[j-N:j])
+        gate[i] = filt
+    return gate
+
+
+def signal_votes(data):
+    gold = data["gold18"]
+    gate = valuation_filter(data)
+    prices = [r["close"] for r in gold]
+    ema = ema_series(prices)
+    votes = {name: {} for name in NAMES}
+    for i, filt in gate.items():
         close = prices[i-1]
         trend = close > mean(prices[i-N:i])
         passes = {

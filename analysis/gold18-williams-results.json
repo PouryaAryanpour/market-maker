@@ -1,0 +1,186 @@
+{
+  "cutoff_exclusive": "2026-12-17",
+  "gold_sessions": 1200,
+  "gold_without_valid_high_low": [
+    "2025-09-24",
+    "2025-09-25"
+  ],
+  "range_sha256": "df9ad03b9e03a94964d11c2df7d67ad1dc609146cfac20f878e9632c1373b69f",
+  "close_sha256": {
+    "gold18": "e598d6f8f9bc9caa3feaf36d686cd56bf113be42efc751383ed512b1319379ab",
+    "ounce": "033b9b16f0a97e45036b1991d0585211fbc15360986eb1229273feb6bc5d9419",
+    "usd": "5d7aeac462969fa07b4c2842b830f444c36f24197d69989198c338ac86f4a88b"
+  },
+  "periods": {
+    "earlier": {
+      "first": "2022-11-30",
+      "last": "2025-10-22",
+      "eligible": 687,
+      "costs": {
+        "0.005": {
+          "williams15_trend": {
+            "net_return": 1.218123973687646,
+            "max_drawdown": -0.2025743379122097,
+            "trades": 89,
+            "invested_sessions": 445,
+            "win_rate": 0.5955056179775281,
+            "entry_conditions_met": 402
+          },
+          "williams15_recovery": {
+            "net_return": -0.012970583374821376,
+            "max_drawdown": -0.04029819051310901,
+            "trades": 4,
+            "invested_sessions": 20,
+            "win_rate": 0.5,
+            "entry_conditions_met": 4
+          },
+          "sma20": {
+            "net_return": 0.7500846246324244,
+            "max_drawdown": -0.2700986722749624,
+            "trades": 93,
+            "invested_sessions": 465,
+            "win_rate": 0.5591397849462365,
+            "entry_conditions_met": 427
+          }
+        },
+        "0.01": {
+          "williams15_trend": {
+            "net_return": 0.4166545100053143,
+            "max_drawdown": -0.26445183685507545,
+            "trades": 89,
+            "invested_sessions": 445,
+            "win_rate": 0.5280898876404494,
+            "entry_conditions_met": 402
+          },
+          "williams15_recovery": {
+            "net_return": -0.032661324871167574,
+            "max_drawdown": -0.054693475921491874,
+            "trades": 4,
+            "invested_sessions": 20,
+            "win_rate": 0.5,
+            "entry_conditions_met": 4
+          },
+          "sma20": {
+            "net_return": 0.09543253993793144,
+            "max_drawdown": -0.3825838417873083,
+            "trades": 93,
+            "invested_sessions": 465,
+            "win_rate": 0.4946236559139785,
+            "entry_conditions_met": 427
+          }
+        },
+        "0.02": {
+          "williams15_trend": {
+            "net_return": -0.42607866967529184,
+            "max_drawdown": -0.601260562961571,
+            "trades": 89,
+            "invested_sessions": 445,
+            "win_rate": 0.4044943820224719,
+            "entry_conditions_met": 402
+          },
+          "williams15_recovery": {
+            "net_return": -0.07115750577038227,
+            "max_drawdown": -0.08599832850475986,
+            "trades": 4,
+            "invested_sessions": 20,
+            "win_rate": 0.25,
+            "entry_conditions_met": 4
+          },
+          "sma20": {
+            "net_return": -0.5738744454902269,
+            "max_drawdown": -0.695506543519962,
+            "trades": 93,
+            "invested_sessions": 465,
+            "win_rate": 0.3763440860215054,
+            "entry_conditions_met": 427
+          }
+        }
+      }
+    },
+    "later": {
+      "first": "2025-10-23",
+      "last": "2026-12-16",
+      "eligible": 317,
+      "costs": {
+        "0.005": {
+          "williams15_trend": {
+            "net_return": 0.5939080676633444,
+            "max_drawdown": -0.2030063979393798,
+            "trades": 37,
+            "invested_sessions": 185,
+            "win_rate": 0.5405405405405406,
+            "entry_conditions_met": 186
+          },
+          "williams15_recovery": {
+            "net_return": 0.07533545424622812,
+            "max_drawdown": -0.08604268957742445,
+            "trades": 3,
+            "invested_sessions": 15,
+            "win_rate": 0.3333333333333333,
+            "entry_conditions_met": 3
+          },
+          "sma20": {
+            "net_return": 0.5869761342395883,
+            "max_drawdown": -0.23866182890479204,
+            "trades": 41,
+            "invested_sessions": 205,
+            "win_rate": 0.5853658536585366,
+            "entry_conditions_met": 208
+          }
+        },
+        "0.01": {
+          "williams15_trend": {
+            "net_return": 0.3228526795522937,
+            "max_drawdown": -0.20701139091455867,
+            "trades": 37,
+            "invested_sessions": 185,
+            "win_rate": 0.4864864864864865,
+            "entry_conditions_met": 186
+          },
+          "williams15_recovery": {
+            "net_return": 0.05920569329276715,
+            "max_drawdown": -0.09520511103743201,
+            "trades": 3,
+            "invested_sessions": 15,
+            "win_rate": 0.3333333333333333,
+            "entry_conditions_met": 3
+          },
+          "sma20": {
+            "net_return": 0.29082409522828856,
+            "max_drawdown": -0.2687354584884172,
+            "trades": 41,
+            "invested_sessions": 205,
+            "win_rate": 0.5853658536585366,
+            "entry_conditions_met": 208
+          }
+        },
+        "0.02": {
+          "williams15_trend": {
+            "net_return": -0.09139717688754911,
+            "max_drawdown": -0.257474661625287,
+            "trades": 37,
+            "invested_sessions": 185,
+            "win_rate": 0.40540540540540543,
+            "entry_conditions_met": 186
+          },
+          "williams15_recovery": {
+            "net_return": 0.027431673001421242,
+            "max_drawdown": -0.11339147907392078,
+            "trades": 3,
+            "invested_sessions": 15,
+            "win_rate": 0.3333333333333333,
+            "entry_conditions_met": 3
+          },
+          "sma20": {
+            "net_return": -0.1486793097669903,
+            "max_drawdown": -0.39755907306185323,
+            "trades": 41,
+            "invested_sessions": 205,
+            "win_rate": 0.5121951219512195,
+            "entry_conditions_met": 208
+          }
+        }
+      }
+    }
+  }
+}

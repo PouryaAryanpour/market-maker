@@ -1,75 +1,20 @@
 {
-  "fetched_at": "2026-12-15T15:04:07.791628+00:00",
-  "fetched_at_iran": "2026-12-15 18:34 Iran",
+  "fetched_at": "2026-12-16T09:18:31.857662+00:00",
+  "fetched_at_iran": "2026-12-16 12:48 Iran",
   "fear_greed": {
-    "value": 5,
+    "value": 6,
     "classification": "Extreme Fear",
     "source": "alternative.me",
-    "fetched_at": "2026-12-15T15:04:07.218280+00:00"
+    "fetched_at": "2026-12-16T09:18:31.120563+00:00"
   },
   "btc_dominance": {
-    "btc_dominance_pct": 53.5,
-    "total_market_cap_usd": 1679936525393.0803,
+    "btc_dominance_pct": 53.11,
+    "total_market_cap_usd": 1666175339139.9307,
     "source": "coingecko.global",
-    "fetched_at": "2026-12-15T15:04:07.393343+00:00"
+    "fetched_at": "2026-12-16T09:18:31.233415+00:00"
   },
   "etf_flow": {
-    "total_net_flow_m": 49751.0,
-    "daily_flows": [
-      {
-        "date": "27 Nov 2026",
-        "net_flow_m": -389.0
-      },
-      {
-        "date": "30 Nov 2026",
-        "net_flow_m": -423.5
-      },
-      {
-        "date": "01 Dec 2026",
-        "net_flow_m": -314.4
-      },
-      {
-        "date": "02 Dec 2026",
-        "net_flow_m": 190.2
-      },
-      {
-        "date": "03 Dec 2026",
-        "net_flow_m": -715.6
-      },
-      {
-        "date": "04 Dec 2026",
-        "net_flow_m": -535.7
-      },
-      {
-        "date": "07 Dec 2026",
-        "net_flow_m": 214.0
-      },
-      {
-        "date": "08 Dec 2026",
-        "net_flow_m": 418.2
-      },
-      {
-        "date": "09 Dec 2026",
-        "net_flow_m": 177.1
-      },
-      {
-        "date": "10 Dec 2026",
-        "net_flow_m": -40.8
-      },
-      {
-        "date": "11 Dec 2026",
-        "net_flow_m": -197.2
-      },
-      {
-        "date": "14 Dec 2026",
-        "net_flow_m": -289.0
-      }
-    ],
-    "latest_daily": {
-      "date": "14 Dec 2026",
-      "net_flow_m": -289.0
-    },
-    "source": "farside.co.uk via jina.ai",
-    "fetched_at": "2026-12-15T15:04:07.791611+00:00"
+    "error": "HTTP Error 401: Unauthorized",
+    "source": "farside"
   }
 }

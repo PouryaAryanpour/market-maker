@@ -26,7 +26,7 @@ def build(*, history=None, iran=None, fx=None, wallex=None, cnbc=None):
         "fetch_headlines": {},
     }
     with patch.multiple(s, **{k: lambda *a, value=v: value for k, v in mocks.items()}), \
-         patch.object(s, "load_json", side_effect=lambda p, key: history if key == "series" else iran):
+         patch.object(s, "load_json", side_effect=lambda p, key=None: history if key == "series" else {"instruments": iran}):
         return s.build_signal(now=NOW)
 
 
@@ -49,6 +49,7 @@ class FreshnessTests(unittest.TestCase):
             block["bar_at"] = "2025-01-01T00:00:00Z"
         for block in iran.values():
             block["last_date"] = "2025/01/01"
+            block["price_field"] = "close"
         out = build(history=history, iran=iran)
         for key in ASSETS:
             self.assertEqual(out[key]["verdict"], "INSUFFICIENT_DATA", key)
@@ -59,7 +60,7 @@ class FreshnessTests(unittest.TestCase):
         trend = {"last": 5000, "bar_at": "2026-12-15T12:00:00Z",
                  "chg_20d_pct": 12, "chg_5d_pct": 12}
         out = build(history={"gold": trend, "dxy": trend, "oil": trend, "brent": trend},
-                    iran={"gold18": {"last": 1, "chg_20d_pct": 12}})
+                    iran={"gold18": {"last": 1, "chg_20d_pct": 12, "price_field": "close"}})
         self.assertEqual(out["asset_gold18"]["verdict"], "INSUFFICIENT_DATA")
         self.assertEqual(out["asset_gold"]["verdict"], "BUY")
         self.assertIn("gold18_trend", out["asset_gold18"]["missing_or_stale"])
@@ -72,12 +73,12 @@ class FreshnessTests(unittest.TestCase):
         self.assertEqual(a["valid_until"], (NOW + timedelta(hours=18)).isoformat())
 
     def test_earliest_used_deadline_expires_whole_verdict(self):
-        times = {"gold18_trend": NOW + DAILY, "mesghal_trend": NOW + timedelta(minutes=5)}
+        times = {"gold18_trend": NOW + DAILY, "coin_trend": NOW + timedelta(minutes=5)}
         a = evaluate("asset_gold18", s.W_GOLD18, s.D_GOLD18,
-                     {"gold18_trend": -.8, "mesghal_trend": 0.0}, times, NOW)
+                     {"gold18_trend": -.8, "coin_trend": 0.0}, times, NOW)
         self.assertEqual(a["verdict"], "SELL")
-        self.assertEqual(a["data_coverage"], .46)
-        self.assertEqual(a["valid_until"], times["mesghal_trend"].isoformat())
+        self.assertEqual(a["data_coverage"], round(.41 / sum(s.W_GOLD18.values()), 3))
+        self.assertEqual(a["valid_until"], times["coin_trend"].isoformat())
 
     def test_usd_tether_undated_or_out_of_sync_does_not_count(self):
         w = {"ok": True, "usdt_toman": 300000}

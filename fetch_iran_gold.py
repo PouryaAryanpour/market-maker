@@ -29,6 +29,7 @@ Premium (حاشیه بازار)
     the domestic instrument (less panic bid), a growing premium = more stress.
 """
 import json
+import math
 import os
 import re
 import sys
@@ -39,6 +40,7 @@ from datetime import datetime, timezone, timedelta
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                     "(KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
 IRAN_TZ = timezone(timedelta(hours=3, minutes=30))
+HISTORY_SYMBOLS = {"usd_free": ("price_dollar_rl", 10), "gold_oz": ("ons", 1)}
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "iran_gold.json")
 
 SYMBOLS = {
@@ -75,23 +77,35 @@ def _num(v):
         return None
 
 
-def fetch_series(symbol, length=180):
-    """Return a newest-first list of closes (Toman) for a TGJU symbol."""
+def parse_history(rows, *, before, divisor):
+    closes = {}
+    conflicts = set()
+    for row in rows:
+        if not isinstance(row, list) or len(row) < 7 or not isinstance(row[6], str):
+            continue
+        try:
+            day = datetime.strptime(row[6], "%Y/%m/%d").date()
+        except ValueError:
+            continue
+        # The source columns are open, low, high, CLOSE. Reject today's
+        # provisional row even if it is already present in the archive.
+        close = _num(row[3])
+        if close is None or not math.isfinite(close) or close <= 0 or day >= before:
+            continue
+        value = close / divisor
+        if day in closes and closes[day] != value:
+            conflicts.add(day)
+        closes[day] = value
+    return [{"date": d.isoformat(), "close": closes[d]}
+            for d in sorted(closes.keys() - conflicts, reverse=True)]
+
+
+def fetch_series(symbol, length=180, *, before=None, divisor=10):
+    """Get TGJU's dated closes; divisor 10 for IRR, 1 for USD/oz."""
     url = (f"https://api.tgju.org/v1/market/indicator/summary-table-data/{symbol}"
            f"?lang=fa&order_dir=desc&draw=1&start=0&length={length}")
-    raw = _get(url)
-    d = json.loads(raw)
-    rows = d.get("data") or []
-    out = []
-    for r in rows:
-        if not isinstance(r, list) or len(r) < 7:
-            continue
-        close = _num(r[1])          # index 1 = close
-        date = r[6] if len(r) > 6 else None
-        if close is None:
-            continue
-        out.append({"date": date, "close": close / 10.0})   # rial -> toman
-    return out
+    rows = json.loads(_get(url)).get("data") or []
+    return parse_history(rows, before=before or datetime.now(IRAN_TZ).date(), divisor=divisor)
 
 
 def stats(series):
@@ -107,6 +121,7 @@ def stats(series):
     return {
         "last": round(last, 1),
         "last_date": series[0].get("date"),
+        "price_field": "close",
         "chg_5d_pct": round(chg(5), 3) if chg(5) is not None else None,
         "chg_20d_pct": round(chg(20), 3) if chg(20) is not None else None,
         "chg_60d_pct": round(chg(60), 3) if chg(60) is not None else None,
@@ -119,13 +134,17 @@ def stats(series):
 
 
 def build():
-    out = {"fetched_at": datetime.now(IRAN_TZ).isoformat(), "instruments": {}, "errors": []}
+    now = datetime.now(IRAN_TZ)
+    out = {"fetched_at": now.isoformat(), "instruments": {}, "close_history": {}, "errors": []}
 
     for key, sym in SYMBOLS.items():
         try:
-            s = fetch_series(sym)
-            if s:
-                out["instruments"][key] = {"symbol": sym, **stats(s)}
+            s = fetch_series(sym, before=now.date())
+            summary = stats(s)
+            if summary:
+                out["instruments"][key] = {"symbol": sym, **summary}
+                if key != "coin_bahar":
+                    out["close_history"][key] = s[:100]
                 st = out["instruments"][key]
                 print(f"  OK    {key:<12} {sym:<9} last={st['last']:>14,.0f} "
                       f"20d={st['chg_20d_pct']}% >ma20={st['above_ma20']} >ma50={st['above_ma50']}")
@@ -136,6 +155,15 @@ def build():
             out["errors"].append(f"{sym}: {type(e).__name__}: {e}")
             print(f"  FAIL  {key:<12} {sym}  {type(e).__name__}")
 
+    for key, (symbol, divisor) in HISTORY_SYMBOLS.items():
+        try:
+            series = fetch_series(symbol, 100, before=now.date(), divisor=divisor)
+            if series:
+                out["close_history"][key] = series
+            else:
+                out["errors"].append(f"{symbol}: empty")
+        except Exception as e:
+            out["errors"].append(f"{symbol}: {type(e).__name__}: {e}")
     return out
 
 

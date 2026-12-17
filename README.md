@@ -88,3 +88,17 @@ python3 -m http.server 8000   # سپس http://localhost:8000
 ## سلب مسئولیت
 
 یک اندیکاتور مکانیکی بر اساس داده‌های عمومی بازار و اخبار، با مجموعه قوانین ثابت — **توصیه مالی نیست** و بازار می‌تواند خلاف هر قانون مکانیکی حرکت کند.
+
+### U.S. consumer credit stress (quarterly, context only)
+
+The separate card reads `data/credit_stress.json`. Its initial manually verified release
+contains NY Fed annualized flow of eligible credit-card balances newly 90+ days overdue
+(Q3 versus the same quarter a year earlier), and the SLOOS net percentage tightening card
+standards (October survey versus July; FRED indexes these surveys in Q4 and Q3 respectively,
+while October generally describes Q3 conditions). These are different denominators and
+comparison periods; do not average them or use them as a recession or trade score.
+Release date and observation/survey periods are separate from verification date.
+The initial snapshot is a current-release comparison, not a point-in-time historical database.
+For future replay, append verified release vintages and use only values known at the replay time.
+Refresh manually upon new releases; after 120 days from either release the card flags review.
+No credentials, workflow, scoring or paper-gold rule changes.

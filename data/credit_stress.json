@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "update_mode": "manual_verified_quarterly",
+  "verified_on": "2026-12-17",
+  "metrics": {
+    "card_delinquency_flow": {
+      "period": "2026-Q3",
+      "release_date": "2026-11-10",
+      "value_pct": 6.87,
+      "comparison_period": "2025-Q3",
+      "comparison_pct": 7.05,
+      "comparison_basis": "year_over_year",
+      "source_url": "https://www.newyorkfed.org/newsevents/news/research/2026/20261110"
+    },
+    "card_lending_standards": {
+      "period": "2026-Q3",
+      "survey": "October 2026",
+      "series_period": "2026-Q4",
+      "release_date": "2026-11-02",
+      "value_pct": 4.0,
+      "comparison_period": "2026-Q3",
+      "comparison_pct": 6.7,
+      "comparison_basis": "previous_survey",
+      "source_url": "https://www.federalreserve.gov/data/sloos/sloos-202610.htm",
+      "series_url": "https://fred.stlouisfed.org/series/DRTSCLCC"
+    }
+  }
+}

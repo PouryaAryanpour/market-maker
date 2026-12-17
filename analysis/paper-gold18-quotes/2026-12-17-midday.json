@@ -1,0 +1,24 @@
+{
+  "schema": "taline-public-quote-v1",
+  "observed_at": "2026-12-17T11:37:40.418861+03:30",
+  "source": "https://taline.ir/",
+  "weight_grams": 1,
+  "karat": 18,
+  "currency": "toman",
+  "status": "unavailable",
+  "quote_at": null,
+  "execution_verified": false,
+  "display_buy_toman": null,
+  "display_sell_toman": null,
+  "page_cache_clock": {
+    "buy": "2026-12-17 11:37:25",
+    "sell": "2026-12-17 11:37:25"
+  },
+  "http_cache_age": null,
+  "page_sha256": "607ddcc2dfcb9b743c52301f08e3ddee303a40c28608fa7156c3474e3b226626",
+  "declared_fee_each_side_toman": 5000,
+  "fee_included_in_display": null,
+  "same_display_cost_pct": null,
+  "if_fee_separate_cost_pct": null,
+  "reason": "One or both public price slots have no verified numeric value"
+}

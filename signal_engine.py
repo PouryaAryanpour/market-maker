@@ -650,6 +650,17 @@ def build_signal(now=None):
         "coin_premium": coin_premium.get("deadline"),
     })
 
+    # Display validity is capped separately from the generation gate
+    # above: intraday sources (Binance 15m ticker, FX wedge 10m window)
+    # must be fresh when the signal is built, but must not expire a
+    # twice-daily verdict minutes later. Daily/quote/news deadlines and
+    # the 18h snapshot cap still apply. If the wedge becomes a
+    # daily-aligned input, give it its real daily deadline here.
+    validity_deadlines = dict(deadlines)
+    validity_deadlines["usdt_wedge"] = None
+    if binance and s_btc(binance) is not None:
+        validity_deadlines["btc"] = None
+
     ASSETS = [
         ("asset_dollar", "Dollar / Tether", W_USD, D_USD),
         ("asset_gold", "Gold (ounce + 18k)", W_GOLD, D_GOLD),
@@ -664,7 +675,8 @@ def build_signal(now=None):
         "generated_at_display": now.strftime("%Y-%m-%d %H:%M") + " Iran",
     }
     for key, label, W, D in ASSETS:
-        out[key] = {"label": label, **evaluate(key, W, D, inputs, deadlines, now)}
+        out[key] = {"label": label, **evaluate(key, W, D, inputs, deadlines, now,
+                                                validity_expiries=validity_deadlines)}
 
     def premium_value(instrument, field, digits=2):
         value = premiums[instrument].get(field)

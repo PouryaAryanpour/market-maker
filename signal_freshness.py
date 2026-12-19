@@ -54,7 +54,15 @@ def expiry(as_of, now, max_age):
     return as_of + max_age
 
 
-def evaluate(asset, weights, directions, inputs, expiries, now, threshold=0.16):
+def evaluate(asset, weights, directions, inputs, expiries, now, threshold=0.16,
+             validity_expiries=None):
+    # ``expiries`` gate which inputs may enter a verdict *at generation
+    # time*. ``validity_expiries`` cap how long the published verdict may
+    # be displayed; intraday sources (Binance ticker, FX wedge) pass None
+    # there so a 10-15 minute freshness window cannot expire a verdict
+    # that is only republished twice a day. Defaults to ``expiries``.
+    if validity_expiries is None:
+        validity_expiries = expiries
     used = [
         k for k in weights
         if isinstance(inputs.get(k), (int, float)) and math.isfinite(inputs[k])
@@ -77,6 +85,8 @@ def evaluate(asset, weights, directions, inputs, expiries, now, threshold=0.16):
         return {**result, "reason": "less than 30% fresh weighted input coverage"}
     score = sum(inputs[k] * directions.get(k, 1.0) * weights[k] for k in used) / used_weight
     verdict = "BUY" if score >= threshold else "SELL" if score <= -threshold else "HOLD"
-    deadline = min(now + SNAPSHOT, *(expiries[k] for k in used))
+    caps = [now + SNAPSHOT]
+    caps += [validity_expiries[k] for k in used if validity_expiries.get(k) is not None]
+    deadline = min(caps)
     return {**result, "verdict": verdict, "score": round(score, 3),
             "reason": f"score {score:+.2f}", "valid_until": deadline.isoformat()}

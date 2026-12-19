@@ -12,7 +12,7 @@ ROOT = Path(__file__).parent
 ASSETS = ("asset_dollar", "asset_gold", "asset_coin", "asset_meshgal", "asset_gold18")
 
 
-def build(*, history=None, iran=None, fx=None, wallex=None, cnbc=None):
+def build(*, history=None, iran=None, fx=None, wallex=None, cnbc=None, binance=None):
     if history is None:
         history = {}
     if iran is None:
@@ -22,7 +22,7 @@ def build(*, history=None, iran=None, fx=None, wallex=None, cnbc=None):
         "fetch_tgju": fx or {},
         "fetch_cnbc": cnbc or {},
         "fetch_twelvedata": None,
-        "fetch_binance": None,
+        "fetch_binance": binance,
         "fetch_headlines": {},
     }
     with patch.multiple(s, **{k: lambda *a, value=v: value for k, v in mocks.items()}), \
@@ -72,13 +72,42 @@ class FreshnessTests(unittest.TestCase):
         self.assertEqual(a["verdict"], "HOLD")
         self.assertEqual(a["valid_until"], (NOW + timedelta(hours=18)).isoformat())
 
-    def test_earliest_used_deadline_expires_whole_verdict(self):
+    def test_daily_deadline_expires_whole_verdict(self):
+        # A daily input whose own deadline is imminent still caps display.
         times = {"gold18_trend": NOW + DAILY, "coin_trend": NOW + timedelta(minutes=5)}
         a = evaluate("asset_gold18", s.W_GOLD18, s.D_GOLD18,
-                     {"gold18_trend": -.8, "coin_trend": 0.0}, times, NOW)
+                     {"gold18_trend": -.8, "coin_trend": 0.0}, times, NOW,
+                     validity_expiries=times)
         self.assertEqual(a["verdict"], "SELL")
         self.assertEqual(a["data_coverage"], round(.41 / sum(s.W_GOLD18.values()), 3))
         self.assertEqual(a["valid_until"], times["coin_trend"].isoformat())
+
+    def test_intraday_expiry_does_not_shorten_display_validity(self):
+        # Freshness gates at generation; intraday deadlines (validity None)
+        # must not expire a twice-daily verdict minutes later.
+        times = {k: NOW + DAILY for k in s.W_GOLD}
+        times["btc"] = NOW + timedelta(minutes=5)
+        times["usdt_wedge"] = NOW + timedelta(minutes=9)
+        validity = dict(times, btc=None, usdt_wedge=None)
+        a = evaluate("asset_gold", s.W_GOLD, s.D_GOLD,
+                     {k: 0.0 for k in s.W_GOLD}, times, NOW,
+                     validity_expiries=validity)
+        self.assertEqual(a["verdict"], "HOLD")
+        self.assertEqual(a["valid_until"], (NOW + timedelta(hours=18)).isoformat())
+
+    def test_fresh_binance_does_not_expire_gold_verdict_in_minutes(self):
+        # End-to-end wiring: a fresh Binance ticker enters the gold card
+        # at generation, but display validity stays at the snapshot cap.
+        trend = {"last": 5000, "bar_at": "2026-12-15T12:00:00Z",
+                 "chg_20d_pct": 12, "chg_5d_pct": 12}
+        history = {k: trend for k in ("gold", "dxy", "oil", "brent", "vix", "spx", "btc")}
+        binance = {"ok": True, "last": 90000, "chg_24h_pct": 1.0,
+                   "observed_at": NOW.isoformat()}
+        out = build(history=history, binance=binance)
+        gold = out["asset_gold"]
+        self.assertIn("btc", gold["inputs_used"])
+        self.assertIn(gold["verdict"], ("BUY", "SELL", "HOLD"))
+        self.assertEqual(gold["valid_until"], (NOW + timedelta(hours=18)).isoformat())
 
     def test_usd_tether_undated_or_out_of_sync_does_not_count(self):
         w = {"ok": True, "usdt_toman": 300000}

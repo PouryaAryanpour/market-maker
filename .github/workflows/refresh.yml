@@ -37,10 +37,17 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - name: Test and preview official Treasury rates
         run: |
           set -euo pipefail
-          python3 -m unittest -v test_fetch_treasury_yields.py
+          python3 -m unittest discover -v
+          node --test test_*.js
+          for f in *.js; do node --check "$f"; done
           output="$(mktemp -d)/treasury_yields.json"
           python3 fetch_treasury_yields.py --output "$output"
           {
@@ -67,6 +74,13 @@ jobs:
         with:
           node-version: '20'
           cache: npm
+
+      - name: Test before refreshing data
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -v
+          node --test test_*.js
+          for f in *.js; do node --check "$f"; done
 
       - name: Install dependencies
         run: npm ci
@@ -128,7 +142,7 @@ jobs:
           print("generated:", d.get('generated_at_display'))
           for k in ("asset_dollar", "asset_gold", "asset_coin", "asset_meshgal", "asset_gold18"):
               a = d.get(k) or {}
-              print(f"  {k:<16} {str(a.get('verdict')):<5} score={a.get('score')} conf={a.get('confidence')}")
+              print(f"  {k:<16} {str(a.get('verdict')):<5} score={a.get('score')} coverage={a.get('data_coverage')}")
           if d.get('errors'):
               print("errors:", d['errors'])
           PY

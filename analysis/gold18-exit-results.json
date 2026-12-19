@@ -1,0 +1,151 @@
+{
+  "entry_rule": "Williams15 > -50 and fixed FX\u00d7ounce gate",
+  "target_net": 0.015,
+  "exit_observable_at": "next daily close after trigger, or D+5 cap",
+  "periods": {
+    "earlier": {
+      "first": "2022-11-30",
+      "last": "2025-10-22",
+      "costs": {
+        "0.005": {
+          "fixed5": {
+            "net_return": 1.218123973687646,
+            "max_drawdown": -0.2025743379122097,
+            "trades": 89,
+            "win_rate": 0.5955056179775281,
+            "realized_1_5_pct_or_more": 36,
+            "target_observed": 0,
+            "shortened_exits": 0,
+            "median_holding_sessions": 5
+          },
+          "target_1_5_net": {
+            "net_return": 1.3922741406705836,
+            "max_drawdown": -0.1601278556091903,
+            "trades": 102,
+            "win_rate": 0.6372549019607843,
+            "realized_1_5_pct_or_more": 44,
+            "target_observed": 55,
+            "shortened_exits": 48,
+            "median_holding_sessions": 5.0
+          }
+        },
+        "0.01": {
+          "fixed5": {
+            "net_return": 0.4166545100053143,
+            "max_drawdown": -0.26445183685507545,
+            "trades": 89,
+            "win_rate": 0.5280898876404494,
+            "realized_1_5_pct_or_more": 34,
+            "target_observed": 0,
+            "shortened_exits": 0,
+            "median_holding_sessions": 5
+          },
+          "target_1_5_net": {
+            "net_return": 0.39426839533157665,
+            "max_drawdown": -0.2423312004253686,
+            "trades": 94,
+            "win_rate": 0.5957446808510638,
+            "realized_1_5_pct_or_more": 34,
+            "target_observed": 36,
+            "shortened_exits": 29,
+            "median_holding_sessions": 5.0
+          }
+        },
+        "0.02": {
+          "fixed5": {
+            "net_return": -0.42607866967529184,
+            "max_drawdown": -0.601260562961571,
+            "trades": 89,
+            "win_rate": 0.4044943820224719,
+            "realized_1_5_pct_or_more": 29,
+            "target_observed": 0,
+            "shortened_exits": 0,
+            "median_holding_sessions": 5
+          },
+          "target_1_5_net": {
+            "net_return": -0.3482343289171873,
+            "max_drawdown": -0.538285218172447,
+            "trades": 92,
+            "win_rate": 0.4673913043478261,
+            "realized_1_5_pct_or_more": 28,
+            "target_observed": 22,
+            "shortened_exits": 18,
+            "median_holding_sessions": 5.0
+          }
+        }
+      }
+    },
+    "later": {
+      "first": "2025-10-23",
+      "last": "2026-12-16",
+      "costs": {
+        "0.005": {
+          "fixed5": {
+            "net_return": 0.5939080676633444,
+            "max_drawdown": -0.2030063979393798,
+            "trades": 37,
+            "win_rate": 0.5405405405405406,
+            "realized_1_5_pct_or_more": 15,
+            "target_observed": 0,
+            "shortened_exits": 0,
+            "median_holding_sessions": 5
+          },
+          "target_1_5_net": {
+            "net_return": 0.596274123918523,
+            "max_drawdown": -0.28189403689391634,
+            "trades": 44,
+            "win_rate": 0.6363636363636364,
+            "realized_1_5_pct_or_more": 21,
+            "target_observed": 23,
+            "shortened_exits": 21,
+            "median_holding_sessions": 5.0
+          }
+        },
+        "0.01": {
+          "fixed5": {
+            "net_return": 0.3228526795522937,
+            "max_drawdown": -0.20701139091455867,
+            "trades": 37,
+            "win_rate": 0.4864864864864865,
+            "realized_1_5_pct_or_more": 14,
+            "target_observed": 0,
+            "shortened_exits": 0,
+            "median_holding_sessions": 5
+          },
+          "target_1_5_net": {
+            "net_return": 0.25404138151598654,
+            "max_drawdown": -0.30984005248360214,
+            "trades": 43,
+            "win_rate": 0.5813953488372093,
+            "realized_1_5_pct_or_more": 16,
+            "target_observed": 19,
+            "shortened_exits": 17,
+            "median_holding_sessions": 5
+          }
+        },
+        "0.02": {
+          "fixed5": {
+            "net_return": -0.09139717688754911,
+            "max_drawdown": -0.257474661625287,
+            "trades": 37,
+            "win_rate": 0.40540540540540543,
+            "realized_1_5_pct_or_more": 11,
+            "target_observed": 0,
+            "shortened_exits": 0,
+            "median_holding_sessions": 5
+          },
+          "target_1_5_net": {
+            "net_return": -0.15614154109218092,
+            "max_drawdown": -0.41487834871783,
+            "trades": 42,
+            "win_rate": 0.47619047619047616,
+            "realized_1_5_pct_or_more": 11,
+            "target_observed": 14,
+            "shortened_exits": 11,
+            "median_holding_sessions": 5.0
+          }
+        }
+      }
+    }
+  }
+}

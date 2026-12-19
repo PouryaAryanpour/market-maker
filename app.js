@@ -13,31 +13,60 @@
     });
   }
 
-  function paint(card, verdict, conf, used, total) {
-    card.setAttribute('data-state', String(verdict).toLowerCase());
-    card.querySelector('.verdict').textContent = verdict;
-    var n = used && used.length ? used.length : 0;
-    var t = total || 0;
-    card.querySelector('.conf').textContent =
-      (conf ? Math.round(conf * 100) + '%' : '') + (t ? ' · ' + n + '/' + t : '');
+  var currentSignal = null;
+
+  function paint(card, verdict, coverage, reason) {
+    var unavailable = verdict === 'INSUFFICIENT_DATA';
+    card.setAttribute('data-state', unavailable ? 'error' : verdict.toLowerCase());
+    var label = card.querySelector('.verdict');
+    label.textContent = unavailable ? 'داده کافی نیست' : verdict;
+    label.lang = unavailable ? 'fa' : 'en';
+    var badge = card.querySelector('.conf');
+    badge.textContent = Number.isFinite(coverage)
+      ? 'پوشش داده: ' + Math.round(coverage * 100) + '٪' : '';
+    badge.lang = 'fa';
+    var note = card.querySelector('.signal-note');
+    note.textContent = reason || '';
+  }
+
+  function renderSignal() {
+    var s = currentSignal;
+    if (!s) return;
+    var now = Date.now();
+    cards.forEach(function (card) {
+      var a = s[card.getAttribute('data-key')];
+      if (s.schema_version !== 2 || !a) {
+        paint(card, 'INSUFFICIENT_DATA', null, 'No freshness-checked snapshot');
+        return;
+      }
+      var coverage = Number.isFinite(a.data_coverage) && a.data_coverage >= 0 && a.data_coverage <= 1
+        ? a.data_coverage : null;
+      var validUntil = Date.parse(a.valid_until || '');
+      if (a.verdict === 'INSUFFICIENT_DATA') {
+        paint(card, a.verdict, coverage, a.reason || 'Missing or stale inputs');
+      } else if (['BUY', 'SELL', 'HOLD'].indexOf(a.verdict) === -1 ||
+          coverage === null || !Number.isFinite(validUntil) || validUntil <= now) {
+        paint(card, 'INSUFFICIENT_DATA', null, 'Snapshot expired or unverified');
+      } else {
+        paint(card, a.verdict, coverage, '');
+      }
+    });
   }
 
   function loadSignal() {
     fetchJSON('signal.json').then(function (s) {
+      currentSignal = s;
       document.getElementById('stamp').textContent = s.generated_at_display || '';
-      cards.forEach(function (card) {
-        var a = s[card.getAttribute('data-key')];
-        if (!a) { paint(card, '—', 0, [], 0); return; }
-        paint(card, a.verdict, a.confidence, a.inputs_used, a.inputs_total);
-      });
       var age = s.generated_at || '';
       document.getElementById('age').textContent =
-        'updated ' + age.replace('T', ' ').slice(0, 16);
-    }).catch(function (e) {
-      document.getElementById('stamp').textContent = 'signal unavailable — ' + e.message;
-      cards.forEach(function (c) {
-        c.setAttribute('data-state', 'error');
-        c.querySelector('.verdict').textContent = 'OFFLINE';
+        'snapshot ' + age.replace('T', ' ').slice(0, 16);
+      renderSignal();
+    }).catch(function () {
+      currentSignal = null;
+      document.getElementById('stamp').textContent = 'Signal snapshot unavailable';
+      document.getElementById('age').textContent = '';
+      cards.forEach(function (card) {
+        paint(card, 'INSUFFICIENT_DATA', null, 'Signal snapshot unavailable');
       });
     });
   }
@@ -173,6 +202,7 @@
   loadMacroExtra();
   tickNextUpdate();
   setInterval(loadSignal, 5 * 60 * 1000);
+  setInterval(renderSignal, 15 * 1000);
   setInterval(loadGoldSilver, 5 * 60 * 1000);
   setInterval(loadGoldCopper, 5 * 60 * 1000);
   setInterval(loadMacroExtra, 5 * 60 * 1000);

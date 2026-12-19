@@ -38,7 +38,9 @@ function yieldStats(periods) {
 
 function stats(periods) {
   // TradingView returns NEWEST FIRST
-  const closes = periods.map(p => p.close).filter(v => typeof v === 'number');
+  const bars = periods.filter(p => Number.isFinite(p.close) && p.close > 0 &&
+    Number.isFinite(p.time) && p.time > 0);
+  const closes = bars.map(p => p.close);
   if (closes.length < 25) return null;
   const last = closes[0];
   const chg = n => (closes.length > n ? ((last / closes[n] - 1) * 100) : null);
@@ -49,6 +51,7 @@ function stats(periods) {
   const ma20 = avg(20), ma50 = avg(50);
   return {
     last: +last.toFixed(4),
+    bar_at: new Date(bars[0].time * 1000).toISOString(),
     chg_5d_pct: chg(5) === null ? null : +chg(5).toFixed(3),
     chg_20d_pct: chg(20) === null ? null : +chg(20).toFixed(3),
     chg_60d_pct: chg(60) === null ? null : +chg(60).toFixed(3),

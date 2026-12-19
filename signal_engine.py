@@ -2,7 +2,7 @@
 """
 Macro Signal Engine — Iran market / geopolitics / economics
 =========================================================
-One verdict per asset: BUY / SELL / HOLD.
+One verdict per asset: BUY / SELL / HOLD, or insufficient verified data.
 
 Assets covered
 --------------
@@ -14,19 +14,17 @@ Assets covered
 
 Design rules
 ------------
-* Every source is optional. The engine degrades gracefully and reports which
-  inputs were actually available, so a missing feed never fabricates a signal.
+* Each asset requires its primary input; optional inputs must be dated and fresh.
 * Each input becomes a normalized score in [-1, +1]:
       +1 = strongly bullish (buy)
       -1 = strongly bearish (sell)
   A weighted blend maps to the final verdict.
-* Confidence = the fraction of total weight that had live data. A partial feed
-  can therefore never masquerade as a confident signal.
+* Coverage is the share of total input weight with usable data, not a probability.
 
 Verified sources (tested on this box, 2026-10-20)
 ---------------------------------------------------
   TradingView  websocket (no key, no limit) — gold, DXY, oil, brent, VIX, SPX, BTC
-  Wallex       api.wallex.ir/v1/markets    — USDT/toman, gold ounce
+  Wallex       api.wallex.ir/v1/trades     — timestamped USDT/toman
   TGJU         tgju.org + api.tgju.org      — free USD, sekee, sekeb, geram18, mesghal
   CNBC         quote.cnbc.com/.../restQuote — US10Y, .DXY, @CL.1, @GC.1
   TwelveData   api.twelvedata.com           — secondary, 8 credits/min (often spent)
@@ -38,6 +36,7 @@ Run:  python3 signal_engine.py            # writes signal.json
       python3 signal_engine.py --print    # human-readable summary
 """
 import json
+import math
 import os
 import re
 import sys
@@ -46,6 +45,9 @@ import html
 import urllib.request
 import urllib.parse
 from datetime import datetime, timezone, timedelta
+from email.utils import parsedate_to_datetime
+from signal_freshness import (BTC, DAILY, FX, FX_SKEW, NEWS, QUOTE,
+                              epoch_time, evaluate, expiry, observed)
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "signal.json")
 IRAN_GOLD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "iran_gold.json")
@@ -61,7 +63,8 @@ TWELVE_KEY = os.environ.get("TWELVE_DATA_KEY", "")  # env/secret only — never 
 GRAM_18K = 0.75 / 31.1035       # grams of 18k gold per troy ounce
 GRAM_17K = 0.705 / 31.1035
 MESGHAL_GRAMS = 4.608          # مثقال = 4.608g of 17k
-EMAMI_GRAMS = 8.133            # سکه امامی = 8.133g of 18k
+EMAMI_GRAMS = 8.136            # standard full coin weight (g), rounded
+EMAMI_PURITY = 0.900
 
 # ------------------------------------------------------------------ weights ---
 # Weights per asset; the sign of each input's contribution is separate (the
@@ -100,7 +103,6 @@ W_COIN = {
     "coin_trend": 0.30,        # own trend is the main driver
     "coin_premium": 0.16,     # premium momentum = local stress
     "gold18_trend": 0.13,     # local gold market
-    "mesghal_trend": 0.09,
     "usdt_wedge": 0.08,
     "us10y": 0.05,
     "gold_trend": 0.06,
@@ -109,7 +111,6 @@ W_COIN = {
 }
 W_MESHGAL = {
     "mesghal_trend": 0.32,
-    "gold18_trend": 0.15,
     "coin_trend": 0.08,
     "usdt_wedge": 0.08,
     "us10y": 0.05,
@@ -120,7 +121,6 @@ W_MESHGAL = {
 }
 W_GOLD18 = {
     "gold18_trend": 0.34,
-    "mesghal_trend": 0.12,
     "coin_trend": 0.07,
     "usdt_wedge": 0.08,
     "us10y": 0.05,
@@ -131,7 +131,7 @@ W_GOLD18 = {
 }
 
 # sign of each input's contribution per asset
-D_USD = {"usdt_wedge": +1, "us10y": -1, "gold_trend": -0.5,
+D_USD = {"usdt_wedge": +1, "us10y": +1, "gold_trend": -0.5,
          "dxy": +1, "oil": +0.6, "brent": +0.6, "vix": +0.8,
          "spx": +0.5, "btc": +0.5, "iran_escalation": +1,
          "coin_trend": +0.8, "mesghal_trend": +0.6}
@@ -145,10 +145,10 @@ D_GOLD = {"usdt_wedge": -0.3, "us10y": -1, "gold_trend": +1,
 D_COIN = {"coin_trend": +1, "coin_premium": +1, "gold18_trend": +0.9,
           "mesghal_trend": +0.7, "usdt_wedge": -0.4, "us10y": -0.8,
           "gold_trend": +0.5, "iran_escalation": +0.7, "vix": +0.4, "dxy": -0.5}
-D_MESHGAL = {"mesghal_trend": +1, "gold18_trend": +0.9, "coin_trend": +0.6,
+D_MESHGAL = {"mesghal_trend": +1, "coin_trend": +0.6,
              "usdt_wedge": -0.4, "us10y": -0.8, "gold_trend": +0.6,
              "iran_escalation": +0.7, "vix": +0.4, "dxy": -0.5}
-D_GOLD18 = {"gold18_trend": +1, "mesghal_trend": +0.8, "coin_trend": +0.5,
+D_GOLD18 = {"gold18_trend": +1, "coin_trend": +0.5,
             "usdt_wedge": -0.4, "us10y": -0.8, "gold_trend": +0.7,
             "iran_escalation": +0.7, "vix": +0.4, "dxy": -0.5}
 
@@ -196,53 +196,43 @@ def clamp(x):
 
 # ------------------------------------------------------------------ Wallex ---
 def fetch_wallex():
+    """Latest timestamped trade in the exact USDT/Toman market."""
     out = {"ok": False}
     try:
-        d = json.loads(_get("https://api.wallex.ir/v1/markets"))
-        syms = d["result"]["symbols"]
-        st = syms["USDTTMN"]["stats"]
-        out["usdt_toman"] = float(st["lastPrice"])
-        out["usdt_bid"] = _num(st.get("bidPrice"))
-        out["usdt_ask"] = _num(st.get("askPrice"))
-        if "XAUTTMN" in syms:
-            out["gold_oz_toman"] = float(syms["XAUTTMN"]["stats"]["lastPrice"])
-        out["ok"] = True
+        data = json.loads(_get("https://api.wallex.ir/v1/trades?symbol=USDTTMN"))
+        trades = []
+        for row in (data.get("result") or {}).get("latestTrades", []):
+            if not isinstance(row, dict) or row.get("symbol") != "USDTTMN":
+                continue
+            at = observed(row.get("timestamp"))
+            px = _num(row.get("price"))
+            if at is not None and px is not None and math.isfinite(px) and px > 0:
+                trades.append((at, px))
+        if not trades:
+            return {**out, "error": "Wallex returned no dated USDTTMN trade"}
+        at = max(t[0] for t in trades)
+        # Preserve provider order for multiple trades stamped in one second.
+        px = next(px for dt, px in trades if dt == at)
+        return {"ok": True, "usdt_toman": px, "usdt_observed_at": at.isoformat()}
     except Exception as e:
-        out["error"] = f"wallex: {type(e).__name__}: {e}"
-    return out
+        return {**out, "error": f"wallex: {type(e).__name__}: {e}"}
 
 
 # -------------------------------------------------------------------- TGJU ---
 def fetch_tgju():
     out = {"ok": False}
     try:
-        page = _get("https://www.tgju.org/")
-        found = {}
-        for m in re.finditer(r"<li[^>]*>(.*?)</li>", page, re.S):
-            block = m.group(1)
-            t = re.search(r"<h3[^>]*>(.*?)</h3>", block, re.S)
-            v = re.search(r"span[^>]*class=\"info-value\"[^>]*>(.*?)</span>", block, re.S)
-            if not (t and v):
-                continue
-            label = re.sub(r"<[^>]+>", "", t.group(1)).strip()
-            val = _num(re.sub(r"[^0-9.]", "", re.sub(r"<[^>]+>", "", v.group(1))))
-            if val is None:
-                continue
-            if "دلار" in label and "usd_toman" not in found:
-                found["usd_toman"] = val / 10.0 if val > 100000 else val
-            elif "تتر" in label and "usdt_toman" not in found:
-                found["usdt_toman"] = val / 10.0 if val > 100000 else val
-            elif ("طلا ۱۸" in label or "طلا18" in label) and "gold18_toman" not in found:
-                found["gold18_toman"] = val / 10.0 if val > 100000 else val
-            elif "مثقال" in label and "mesghal_toman" not in found:
-                found["mesghal_toman"] = val / 10.0 if val > 100000 else val
-            elif "سکه" in label and "coin_full_toman" not in found:
-                found["coin_full_toman"] = val / 10.0 if val > 100000 else val
-        out.update(found)
-        out["ok"] = "usd_toman" in found
+        url = ("https://api.tgju.org/v1/market/indicator/today-table-data/price_dollar_rl"
+               "?lang=fa&draw=1&start=0&length=1")
+        rows = json.loads(_get(url)).get("data") or []
+        row = rows[0] if rows else []
+        price = _num(row[0]) if row else None
+        if price is None or not math.isfinite(price) or price <= 0:
+            return {**out, "error": "TGJU returned no positive free-market dollar quote"}
+        # Time of day is raw context only, not a fully dated observation.
+        return {"ok": True, "usd_toman": price / 10, "usd_reported_clock": row[1] if len(row) > 1 else None}
     except Exception as e:
-        out["error"] = f"tgju: {type(e).__name__}: {e}"
-    return out
+        return {**out, "error": f"tgju: {type(e).__name__}: {e}"}
 
 
 # -------------------------------------------------------------------- CNBC ---
@@ -305,7 +295,7 @@ def quote_block(cnbc_row):
     if not cnbc_row or cnbc_row.get("last") is None:
         return None
     chg = cnbc_row.get("change_pct")
-    return {"last": cnbc_row["last"], "chg_5d_pct": chg, "chg_20d_pct": None,
+    return {"last": cnbc_row["last"], "quote_at": cnbc_row.get("time"), "chg_5d_pct": chg, "chg_20d_pct": None,
             "chg_60d_pct": None, "ma20": None, "ma50": None,
             "above_ma20": None, "above_ma50": None, "n": 1}
 
@@ -320,8 +310,13 @@ def fetch_twelvedata(symbol, days=90):
         d = json.loads(_get(url))
         if d.get("status") == "error":
             return None
-        closes = [float(v["close"]) for v in d.get("values", []) if v.get("close")]
-        return closes if len(closes) >= 15 else None
+        rows = [v for v in d.get("values", []) if v.get("close")]
+        closes = [float(v["close"]) for v in rows]
+        if len(closes) >= 15:
+            block = series_block(closes)
+            block["data_date"] = rows[0].get("datetime")
+            return block
+        return None
     except Exception:
         return None
 
@@ -341,7 +336,8 @@ def fetch_binance():
             last = _num(d.get("lastPrice"))
             chg = _num(d.get("priceChangePercent"))
             if last:
-                return {"last": last, "chg_24h_pct": chg, "host": host}
+                return {"last": last, "chg_24h_pct": chg, "host": host,
+                        "observed_at": epoch_time(d.get("closeTime"), 1000)}
         except Exception:
             continue
     return None
@@ -358,21 +354,30 @@ IRAN_HINTS = ("iran", "iranian", "tehran", "hezbollah", "houthi", "yemen",
               "hamid rezaei", "iaea")
 
 
-def fetch_headlines():
-    titles, ok = [], False
-    for name, url in RSS_FEEDS:
+def fetch_headlines(now):
+    titles, published = [], []
+    for _, url in RSS_FEEDS:
         try:
             xml = _get(url, timeout=18)
-            for it in re.findall(r"<title[^>]*>(.*?)</title>", xml, re.S | re.I):
-                t = html.unescape(re.sub(r"<!\[CDATA\[(.*?)\]\]>", r"\1", it)).strip()
-                if not t or (t.lower().startswith("bbc") and len(t) < 25):
+            for item in re.findall(r"<item(?:\s[^>]*)?>(.*?)</item>", xml, re.S | re.I):
+                title = re.search(r"<title[^>]*>(.*?)</title>", item, re.S | re.I)
+                stamp = re.search(r"<pubDate[^>]*>(.*?)</pubDate>", item, re.S | re.I)
+                if not title or not stamp:
                     continue
-                if any(h in t.lower() for h in IRAN_HINTS):
-                    titles.append(t)
-            if titles:
-                ok = True
+                try:
+                    dt = parsedate_to_datetime(stamp[1].strip())
+                except (TypeError, ValueError, OverflowError):
+                    continue
+                if dt.utcoffset() is None or not expiry(dt, now, NEWS):
+                    continue
+                text = html.unescape(re.sub(r"<!\[CDATA\[(.*?)\]\]>", r"\1", title[1], flags=re.S)).strip()
+                if any(h in text.lower() for h in IRAN_HINTS):
+                    titles.append(text)
+                    published.append(dt)
         except Exception:
             continue
+    ok = bool(published)
+    observed_at = min(published).isoformat() if ok else None
 
     hits = degrade = 0
     scored = []
@@ -394,19 +399,19 @@ def fetch_headlines():
         scored.append((s, t))
 
     if hits + degrade == 0:
-        return {"score": 0.0, "ok": ok, "n_titles": len(titles),
+        return {"score": 0.0, "ok": ok, "observed_at": observed_at, "n_titles": len(titles),
                 "escalation_hits": hits, "deescalation_hits": degrade, "top": []}
     net = (hits - degrade) / float(hits + degrade)
-    return {"score": clamp(net), "ok": ok, "n_titles": len(titles),
+    return {"score": clamp(net), "ok": ok, "observed_at": observed_at, "n_titles": len(titles),
             "escalation_hits": hits, "deescalation_hits": degrade,
             "top": [t for _, t in sorted(scored, key=lambda x: -x[0])[:4]]}
 
 
 # ------------------------------------------------------------------ Scorers ---
 def s_wedge(wallex, tgju):
-    u = wallex.get("usdt_toman") or tgju.get("usdt_toman")
+    u = wallex.get("usdt_toman")
     fx = tgju.get("usd_toman")
-    if not u or not fx or fx <= 0:
+    if not u or not fx or u <= 0 or fx <= 0:
         return None, None
     prem = (u / fx - 1.0) * 100
     return clamp(-prem / 7.0), prem
@@ -432,7 +437,9 @@ def blend(*parts):
 def s_yield(cnbc_y):
     if not cnbc_y or cnbc_y.get("change_pct") is None:
         return None
-    return clamp(-cnbc_y["change_pct"] / 1.2)
+    # Feature measures the rate move itself; direction is applied once per asset.
+    change = _num(cnbc_y["change_pct"])
+    return clamp(change / 1.2) if change is not None and math.isfinite(change) else None
 
 
 def s_btc(b):
@@ -456,13 +463,69 @@ def melt_values(oz_usd, usd_toman):
         return {}
     g18 = oz_usd * usd_toman * GRAM_18K
     mesg = oz_usd * usd_toman * GRAM_17K * MESGHAL_GRAMS
-    coin = g18 * EMAMI_GRAMS
+    coin = oz_usd * usd_toman * EMAMI_GRAMS * EMAMI_PURITY / 31.1035
     return {"gold18": g18, "mesghal": mesg, "coin_emami": coin}
 
 
+def aligned_premium(history, instrument, now, lookback=20):
+    """Compute premiums at two common completed dates, without forward filling."""
+
+    def closed_points(key):
+        out = {}
+        conflicts = set()
+        for row in history.get(key, []):
+            if not isinstance(row, dict):
+                continue
+            day = observed(row.get("date"), date_tz=IRAN_TZ)
+            px = row.get("close")
+            if (day is not None and day.date() < now.astimezone(IRAN_TZ).date()
+                    and isinstance(px, (int, float)) and math.isfinite(px) and px > 0):
+                if day in out and out[day] != px:
+                    conflicts.add(day)
+                out[day] = px
+        return {k: v for k, v in out.items() if k not in conflicts}
+
+    points = [closed_points(k) for k in (instrument, "usd_free", "gold_oz")]
+    shared = sorted(set(points[0]).intersection(*points[1:]), reverse=True)
+    if len(shared) <= lookback:
+        return None
+    latest, reference = shared[0], shared[lookback]
+    deadline = expiry(latest, now, DAILY)
+    # If one leg has a newer published close, allow the latest common
+    # completed date within the age guard; show its date explicitly.
+    if deadline is None:
+        return None
+
+    def snapshot(day):
+        px, dollar, ounce = (p[day] for p in points)
+        melt = melt_values(ounce, dollar)[instrument]
+        return (px / melt - 1) * 100, melt
+
+    current, melt = snapshot(latest)
+    prior, _ = snapshot(reference)
+    return {"premium_pct": current, "reference_pct": prior, "melt_toman": melt,
+            "date": latest.date().isoformat(), "reference_date": reference.date().isoformat(),
+            "deadline": deadline}
+
+
 # ------------------------------------------------------------------- Build ---
-def build_signal():
+def build_signal(now=None):
+    now = now or datetime.now(IRAN_TZ)
     errors = []
+
+    def source_time(block):
+        block = block or {}
+        if "bar_at" in block:
+            return observed(block["bar_at"]), DAILY
+        if "last_date" in block:
+            return observed(block["last_date"], date_tz=IRAN_TZ), DAILY
+        if "data_date" in block:
+            return observed(block["data_date"], date_tz=timezone.utc), DAILY
+        return observed(block.get("quote_at")), QUOTE
+
+    def fresh_block(*blocks):
+        return next((block for block in blocks if block and
+                     expiry(source_time(block)[0], now, source_time(block)[1])), None)
 
     wallex = fetch_wallex()
     if not wallex.get("ok"):
@@ -475,80 +538,62 @@ def build_signal():
 
     # --- global history (TradingView primary, TwelveData secondary) ---
     gold_block = None
-    gold_closes = fetch_twelvedata("XAU/USD", 90)
-    if gold_closes:
-        gold_block = series_block(gold_closes)
-    if not gold_block:
-        gold_block = quote_block(cnbc.get("gold_fut"))
+    gold_secondary = fetch_twelvedata("XAU/USD", 90)
 
     tv = load_json(TV_HISTORY, "series") or {}
     if not tv:
         errors.append("tradingview history missing — run fetch_market.js")
-    dxy_block = oil_block = brent_block = vix_block = spx_block = btc_tv = None
-    if tv:
-        gold_block = dict(tv["gold"]) if tv.get("gold") else gold_block
-        dxy_block = dict(tv["dxy"]) if tv.get("dxy") else None
-        oil_block = dict(tv["oil"]) if tv.get("oil") else None
-        brent_block = dict(tv["brent"]) if tv.get("brent") else None
-        vix_block = dict(tv["vix"]) if tv.get("vix") else None
-        spx_block = dict(tv["spx"]) if tv.get("spx") else None
-        btc_tv = dict(tv["btc"]) if tv.get("btc") else None
-    if not dxy_block:
-        dxy_block = quote_block(cnbc.get("dxy"))
-    if not oil_block:
-        oil_block = quote_block(cnbc.get("oil"))
+    gold_block = fresh_block(tv.get("gold"), gold_secondary, quote_block(cnbc.get("gold_fut")))
+    dxy_block = fresh_block(tv.get("dxy"), quote_block(cnbc.get("dxy")))
+    oil_block = fresh_block(tv.get("oil"), quote_block(cnbc.get("oil")))
+    brent_block = fresh_block(tv.get("brent"))
+    vix_block = fresh_block(tv.get("vix"))
+    spx_block = fresh_block(tv.get("spx"))
+    btc_tv = fresh_block(tv.get("btc"))
 
-    # --- Iranian gold instruments (TGJU history) ---
-    ig = load_json(IRAN_GOLD, "instruments") or {}
+    iran_snapshot = load_json(IRAN_GOLD) or {}
+    ig = iran_snapshot.get("instruments") or {}
     if not ig:
         errors.append("iran_gold.json missing — run fetch_iran_gold.py")
-    coin = ig.get("coin_emami")
-    coin_bahar = ig.get("coin_bahar")
-    gold18 = ig.get("gold18")
-    mesghal = ig.get("mesghal")
+    def verified_close(key):
+        row = ig.get(key) or {}
+        # Do not silently use older snapshots produced by the low-column parser.
+        return fresh_block(row) if row.get("price_field") == "close" else None
+
+    coin = verified_close("coin_emami")
+    coin_bahar = verified_close("coin_bahar")
+    gold18 = verified_close("gold18")
+    mesghal = verified_close("mesghal")
 
     binance = fetch_binance()
-    if not binance:
-        # not fatal — the engine falls back to the TradingView BTC series
-        errors.append("binance unavailable (using TradingView BTC fallback)")
+    if not expiry(observed((binance or {}).get("observed_at")), now, BTC):
+        binance = None
+        errors.append("Binance BTC observation unverified or stale; checking TradingView fallback")
 
-    head = fetch_headlines()
+    head = fetch_headlines(now)
     if not head.get("ok"):
-        errors.append("headline feeds unavailable")
+        errors.append("no verified recent headline observations")
+
+    # Never substitute a request timestamp for a quote observation.
+    usd_at = observed(tgju.get("usd_observed_at"))
+    usdt_at = observed(wallex.get("usdt_observed_at"))
+    usd_expiry, usdt_expiry = expiry(usd_at, now, FX), expiry(usdt_at, now, FX)
+    wedge_expiry = (min(usd_expiry, usdt_expiry)
+                    if usd_expiry and usdt_expiry and abs(usd_at - usdt_at) <= FX_SKEW else None)
+    if not wedge_expiry:
+        errors.append("USD/USDT observations missing, stale or not time-aligned")
+    elif not wallex.get("usdt_toman") or not tgju.get("usd_toman"):
+        wedge_expiry = None
+        errors.append("USD/USDT observations missing valid prices")
 
     # --- melt / premium ---
     oz_usd = (gold_block or {}).get("last")
-    usd_toman = tgju.get("usd_toman")
-    melts = melt_values(oz_usd, usd_toman)
-    prem = {}
-    for key, melt in melts.items():
-        px = None
-        if key == "coin_emami" and coin:
-            px = coin.get("last")
-        elif key == "mesghal" and mesghal:
-            px = mesghal.get("last")
-        elif key == "gold18" and gold18:
-            px = gold18.get("last")
-        prem[key] = round((px / melt - 1) * 100, 2) if (px and melt) else None
-
-    # reference premium 20 trading days ago — recomputed from the trend ratio
-    def prem_ref(key, series_key):
-        blk = {"coin_emami": coin, "mesghal": mesghal, "gold18": gold18}.get(key)
-        if not blk or not melts.get(key):
-            return None
-        c20 = blk.get("chg_20d_pct")
-        if c20 is None:
-            return None
-        # price 20 days ago = last / (1 + c20/100); melt moves with the dollar,
-        # approximated by the global gold move over the same window
-        px_old = blk["last"] / (1 + c20 / 100.0)
-        g20 = (gold_block or {}).get("chg_20d_pct")
-        melt_old = melts[key] / (1 + (g20 or 0) / 100.0)
-        if not melt_old:
-            return None
-        return (px_old / melt_old - 1) * 100
-
-    prem_refs = {k: prem_ref(k, None) for k in ("coin_emami", "mesghal", "gold18")}
+    history = iran_snapshot.get("close_history") or {}
+    premiums = {key: aligned_premium(history, key, now) or {}
+                for key in ("coin_emami", "mesghal", "gold18")}
+    coin_premium = premiums["coin_emami"]
+    if not coin_premium:
+        errors.append("coin premium unavailable: not enough fresh aligned closes")
 
     # --- input scores ---
     wedge_s, wedge_prem = s_wedge(wallex, tgju)
@@ -560,7 +605,9 @@ def build_signal():
                   s_trend(oil_block, "chg_5d_pct"), s_ma(oil_block))
     brent_s = blend(s_trend(brent_block, "chg_20d_pct"),
                     s_trend(brent_block, "chg_5d_pct"), s_ma(brent_block))
-    vix_s = s_trend(vix_block, "chg_20d_pct") or s_trend(vix_block, "chg_5d_pct")
+    vix_s = s_trend(vix_block, "chg_20d_pct")
+    if vix_s is None:
+        vix_s = s_trend(vix_block, "chg_5d_pct")
     spx_s = blend(s_trend(spx_block, "chg_20d_pct"), s_ma(spx_block))
     btc_s = s_btc(binance)
     if btc_s is None and btc_tv:
@@ -574,7 +621,7 @@ def build_signal():
                           s_trend(mesghal, "chg_5d_pct"), s_ma(mesghal)) if mesghal else None
     gold18_trend = blend(s_trend(gold18, "chg_20d_pct"),
                          s_trend(gold18, "chg_5d_pct"), s_ma(gold18)) if gold18 else None
-    coin_prem = s_premium_momentum(prem.get("coin_emami"), prem_refs.get("coin_emami"))
+    coin_prem = s_premium_momentum(coin_premium.get("premium_pct"), coin_premium.get("reference_pct"))
 
     inputs = {
         "usdt_wedge": wedge_s, "us10y": y10_s, "gold_trend": gold_trend,
@@ -584,17 +631,35 @@ def build_signal():
         "gold18_trend": gold18_trend, "coin_premium": coin_prem,
     }
 
-    def aggregate(weights, deltas):
-        acc = tot = 0.0
-        used = []
-        for k, w in weights.items():
-            v = inputs.get(k)
-            if v is None:
-                continue
-            acc += (v * deltas.get(k, 1.0)) * w
-            tot += w
-            used.append(k)
-        return (acc / tot if tot else 0.0), tot, used
+    dated_blocks = {
+        "gold_trend": gold_block, "dxy": dxy_block, "oil": oil_block,
+        "brent": brent_block, "vix": vix_block, "spx": spx_block,
+        "coin_trend": coin, "mesghal_trend": mesghal, "gold18_trend": gold18,
+    }
+    deadlines = {}
+    for key, block in dated_blocks.items():
+        timestamp, limit = source_time(block)
+        deadlines[key] = expiry(timestamp, now, limit)
+    btc_at, btc_limit = ((observed(binance.get("observed_at")), BTC)
+                         if binance and s_btc(binance) is not None else source_time(btc_tv))
+    deadlines.update({
+        "btc": expiry(btc_at, now, btc_limit),
+        "usdt_wedge": wedge_expiry,
+        "us10y": expiry(observed((cnbc.get("us10y") or {}).get("time")), now, QUOTE),
+        "iran_escalation": expiry(observed(head.get("observed_at")), now, NEWS),
+        "coin_premium": coin_premium.get("deadline"),
+    })
+
+    # Display validity is capped separately from the generation gate
+    # above: intraday sources (Binance 15m ticker, FX wedge 10m window)
+    # must be fresh when the signal is built, but must not expire a
+    # twice-daily verdict minutes later. Daily/quote/news deadlines and
+    # the 18h snapshot cap still apply. If the wedge becomes a
+    # daily-aligned input, give it its real daily deadline here.
+    validity_deadlines = dict(deadlines)
+    validity_deadlines["usdt_wedge"] = None
+    if binance and s_btc(binance) is not None:
+        validity_deadlines["btc"] = None
 
     ASSETS = [
         ("asset_dollar", "Dollar / Tether", W_USD, D_USD),
@@ -604,33 +669,27 @@ def build_signal():
         ("asset_gold18", "Gold 18k (per gram)", W_GOLD18, D_GOLD18),
     ]
 
-    def verdict(score, conf, thr=0.16):
-        if conf < 0.30:
-            return "HOLD", "not enough live inputs"
-        if score >= thr:
-            return "BUY", f"score {score:+.2f}"
-        if score <= -thr:
-            return "SELL", f"score {score:+.2f}"
-        return "HOLD", f"score {score:+.2f}"
-
-    now = datetime.now(IRAN_TZ)
     out = {
+        "schema_version": 2,
         "generated_at": now.isoformat(),
         "generated_at_display": now.strftime("%Y-%m-%d %H:%M") + " Iran",
     }
     for key, label, W, D in ASSETS:
-        score, conf, used = aggregate(W, D)
-        v, why = verdict(score, conf)
-        out[key] = {
-            "label": label, "verdict": v, "score": round(score, 3),
-            "confidence": round(conf, 2), "reason": why,
-            "inputs_used": used, "inputs_total": len(W),
-        }
+        out[key] = {"label": label, **evaluate(key, W, D, inputs, deadlines, now,
+                                                validity_expiries=validity_deadlines)}
+
+    def premium_value(instrument, field, digits=2):
+        value = premiums[instrument].get(field)
+        return round(value, digits) if value is not None else None
 
     out["raw"] = {
         "usdt_toman": wallex.get("usdt_toman"),
         "usd_free_toman": tgju.get("usd_toman"),
-        "usdt_premium_pct": round(wedge_prem, 2) if wedge_prem is not None else None,
+        "usd_reported_clock_unverified": tgju.get("usd_reported_clock"),
+        "usd_observed_at": tgju.get("usd_observed_at"),
+        "usdt_observed_at": wallex.get("usdt_observed_at"),
+        "usd_usdt_alignment_verified": wedge_expiry is not None,
+        "usdt_premium_pct": round(wedge_prem, 2) if wedge_expiry and wedge_prem is not None else None,
         "gold_oz_usd": oz_usd,
         "gold_20d_pct": round(gold_block["chg_20d_pct"], 2) if gold_block and gold_block.get("chg_20d_pct") is not None else None,
         "us10y": cnbc.get("us10y", {}).get("last") if cnbc.get("us10y") else None,
@@ -643,18 +702,20 @@ def build_signal():
         "btc": binance.get("last") if binance else (btc_tv.get("last") if btc_tv else None),
         "coin_emami_toman": coin.get("last") if coin else None,
         "coin_emami_20d_pct": coin.get("chg_20d_pct") if coin else None,
-        "coin_premium_pct": prem.get("coin_emami"),
-        "coin_premium_20d_ago_pct": round(prem_refs["coin_emami"], 2) if prem_refs.get("coin_emami") is not None else None,
+        "coin_premium_pct": premium_value("coin_emami", "premium_pct"),
+        "coin_premium_20d_ago_pct": premium_value("coin_emami", "reference_pct"),
+        "coin_premium_as_of": coin_premium.get("date"),
+        "coin_premium_reference_date": coin_premium.get("reference_date"),
         "mesghal_toman": mesghal.get("last") if mesghal else None,
         "mesghal_20d_pct": mesghal.get("chg_20d_pct") if mesghal else None,
-        "mesghal_premium_pct": prem.get("mesghal"),
+        "mesghal_premium_pct": premium_value("mesghal", "premium_pct"),
         "gold18_toman": gold18.get("last") if gold18 else None,
         "gold18_20d_pct": gold18.get("chg_20d_pct") if gold18 else None,
-        "gold18_premium_pct": prem.get("gold18"),
+        "gold18_premium_pct": premium_value("gold18", "premium_pct"),
         "coin_bahar_toman": coin_bahar.get("last") if coin_bahar else None,
-        "melt_gold18_toman": round(melts.get("gold18"), 0) if melts.get("gold18") else None,
-        "melt_coin_toman": round(melts.get("coin_emami"), 0) if melts.get("coin_emami") else None,
-        "melt_meshgal_toman": round(melts.get("mesghal"), 0) if melts.get("mesghal") else None,
+        "melt_gold18_toman": premium_value("gold18", "melt_toman", 0),
+        "melt_coin_toman": premium_value("coin_emami", "melt_toman", 0),
+        "melt_meshgal_toman": premium_value("mesghal", "melt_toman", 0),
         "escalation_score": round(head.get("score"), 3) if head.get("ok") else None,
         "headlines_scanned": head.get("n_titles", 0),
     }
@@ -671,8 +732,9 @@ def main():
         print("=" * 70)
         for k in ("asset_dollar", "asset_gold", "asset_coin", "asset_meshgal", "asset_gold18"):
             a = sig[k]
-            print(f"  {a['label']:<24} {a['verdict']:<5} score={a['score']:+.3f}  "
-                  f"conf={a['confidence']:.0%}  [{len(a['inputs_used'])}/{a['inputs_total']} inputs]")
+            score = a["score"]
+            print(f"  {a['label']:<24} {a['verdict']:<18} score={score!s}  "
+                  f"coverage={a['data_coverage']:.0%}  [{len(a['inputs_used'])}/{a['inputs_total']} inputs]")
         print(f"  {sig['generated_at_display']}")
         print("=" * 70)
         for k, v in sig["raw"].items():

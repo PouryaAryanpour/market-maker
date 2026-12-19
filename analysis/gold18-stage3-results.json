@@ -1,0 +1,795 @@
+{
+  "cutoff_exclusive": "2026-12-17",
+  "input_spans": {
+    "gold18_trend": {
+      "count": 1200,
+      "first": "2022-10-01",
+      "last": "2026-12-16",
+      "sha256": "e598d6f8f9bc9caa3feaf36d686cd56bf113be42efc751383ed512b1319379ab"
+    },
+    "coin_trend": {
+      "count": 1200,
+      "first": "2022-10-12",
+      "last": "2026-12-16",
+      "sha256": "348730f9abe8a36bc1f8f6ba1586bd31e22cff2dfdc55146c1b171ad17a90e55"
+    },
+    "gold_trend": {
+      "count": 1200,
+      "first": "2022-06-27",
+      "last": "2026-12-16",
+      "sha256": "033b9b16f0a97e45036b1991d0585211fbc15360986eb1229273feb6bc5d9419"
+    }
+  },
+  "periods": {
+    "earlier": {
+      "first": "2022-11-30",
+      "last": "2025-10-22",
+      "sessions": 805,
+      "1": {
+        "0.005": {
+          "buy_and_hold": {
+            "net_return": 5.853217840613707,
+            "max_drawdown": -0.269842433125687
+          },
+          "market_maker_subset": {
+            "strategy": {
+              "net_return": -0.5515993451553447,
+              "max_drawdown": -0.6201998004184217,
+              "trades": 270,
+              "invested_sessions": 270,
+              "win_rate": 0.4148148148148148
+            },
+            "classification": {
+              "eligible": 791,
+              "match": 0.42098609355246525,
+              "predicted": {
+                "BUY": 518,
+                "SELL": 152,
+                "HOLD": 121
+              },
+              "observed": {
+                "BUY": 307,
+                "SELL": 218,
+                "HOLD": 266
+              },
+              "hits": {
+                "BUY": 231,
+                "SELL": 44,
+                "HOLD": 58
+              }
+            }
+          },
+          "sma20": {
+            "strategy": {
+              "net_return": -0.5423082057789075,
+              "max_drawdown": -0.6443383713087123,
+              "trades": 289,
+              "invested_sessions": 289,
+              "win_rate": 0.4013840830449827
+            },
+            "classification": {
+              "eligible": 791,
+              "match": 0.38305941845764857,
+              "predicted": {
+                "BUY": 552,
+                "SELL": 239,
+                "HOLD": 0
+              },
+              "observed": {
+                "BUY": 307,
+                "SELL": 218,
+                "HOLD": 266
+              },
+              "hits": {
+                "BUY": 236,
+                "SELL": 67,
+                "HOLD": 0
+              }
+            }
+          }
+        },
+        "0.01": {
+          "buy_and_hold": {
+            "net_return": 5.818779560007608,
+            "max_drawdown": -0.269842433125687
+          },
+          "market_maker_subset": {
+            "strategy": {
+              "net_return": -0.8849366595208173,
+              "max_drawdown": -0.8858551743412064,
+              "trades": 270,
+              "invested_sessions": 270,
+              "win_rate": 0.2814814814814815
+            },
+            "classification": {
+              "eligible": 791,
+              "match": 0.3501896333754741,
+              "predicted": {
+                "BUY": 518,
+                "SELL": 152,
+                "HOLD": 121
+              },
+              "observed": {
+                "BUY": 217,
+                "SELL": 144,
+                "HOLD": 430
+              },
+              "hits": {
+                "BUY": 166,
+                "SELL": 30,
+                "HOLD": 81
+              }
+            }
+          },
+          "sma20": {
+            "strategy": {
+              "net_return": -0.8932730669893288,
+              "max_drawdown": -0.8935277128444951,
+              "trades": 289,
+              "invested_sessions": 289,
+              "win_rate": 0.28027681660899656
+            },
+            "classification": {
+              "eligible": 791,
+              "match": 0.26548672566371684,
+              "predicted": {
+                "BUY": 552,
+                "SELL": 239,
+                "HOLD": 0
+              },
+              "observed": {
+                "BUY": 217,
+                "SELL": 144,
+                "HOLD": 430
+              },
+              "hits": {
+                "BUY": 169,
+                "SELL": 41,
+                "HOLD": 0
+              }
+            }
+          }
+        },
+        "0.02": {
+          "buy_and_hold": {
+            "net_return": 5.7499029987954104,
+            "max_drawdown": -0.269842433125687
+          },
+          "market_maker_subset": {
+            "strategy": {
+              "net_return": -0.9925787873909553,
+              "max_drawdown": -0.9925787873909553,
+              "trades": 270,
+              "invested_sessions": 270,
+              "win_rate": 0.1259259259259259
+            },
+            "classification": {
+              "eligible": 791,
+              "match": 0.23893805309734514,
+              "predicted": {
+                "BUY": 518,
+                "SELL": 152,
+                "HOLD": 121
+              },
+              "observed": {
+                "BUY": 95,
+                "SELL": 52,
+                "HOLD": 644
+              },
+              "hits": {
+                "BUY": 74,
+                "SELL": 7,
+                "HOLD": 108
+              }
+            }
+          },
+          "sma20": {
+            "strategy": {
+              "net_return": -0.9943240486309025,
+              "max_drawdown": -0.9943240486309025,
+              "trades": 289,
+              "invested_sessions": 289,
+              "win_rate": 0.13494809688581316
+            },
+            "classification": {
+              "eligible": 791,
+              "match": 0.10998735777496839,
+              "predicted": {
+                "BUY": 552,
+                "SELL": 239,
+                "HOLD": 0
+              },
+              "observed": {
+                "BUY": 95,
+                "SELL": 52,
+                "HOLD": 644
+              },
+              "hits": {
+                "BUY": 74,
+                "SELL": 13,
+                "HOLD": 0
+              }
+            }
+          }
+        }
+      },
+      "5": {
+        "0.005": {
+          "buy_and_hold": {
+            "net_return": 5.853217840613707,
+            "max_drawdown": -0.269842433125687
+          },
+          "market_maker_subset": {
+            "strategy": {
+              "net_return": 0.4926721206819824,
+              "max_drawdown": -0.2627600318293155,
+              "trades": 97,
+              "invested_sessions": 485,
+              "win_rate": 0.5257731958762887
+            },
+            "classification": {
+              "eligible": 787,
+              "match": 0.4726810673443456,
+              "predicted": {
+                "BUY": 514,
+                "SELL": 152,
+                "HOLD": 121
+              },
+              "observed": {
+                "BUY": 442,
+                "SELL": 263,
+                "HOLD": 82
+              },
+              "hits": {
+                "BUY": 300,
+                "SELL": 54,
+                "HOLD": 18
+              }
+            }
+          },
+          "sma20": {
+            "strategy": {
+              "net_return": 0.977566917620305,
+              "max_drawdown": -0.2818067282160803,
+              "trades": 105,
+              "invested_sessions": 525,
+              "win_rate": 0.5619047619047619
+            },
+            "classification": {
+              "eligible": 787,
+              "match": 0.4993646759847522,
+              "predicted": {
+                "BUY": 548,
+                "SELL": 239,
+                "HOLD": 0
+              },
+              "observed": {
+                "BUY": 442,
+                "SELL": 263,
+                "HOLD": 82
+              },
+              "hits": {
+                "BUY": 313,
+                "SELL": 80,
+                "HOLD": 0
+              }
+            }
+          }
+        },
+        "0.01": {
+          "buy_and_hold": {
+            "net_return": 5.818779560007608,
+            "max_drawdown": -0.269842433125687
+          },
+          "market_maker_subset": {
+            "strategy": {
+              "net_return": -0.08432898937793165,
+              "max_drawdown": -0.4043933450996241,
+              "trades": 97,
+              "invested_sessions": 485,
+              "win_rate": 0.5051546391752577
+            },
+            "classification": {
+              "eligible": 787,
+              "match": 0.45870393900889456,
+              "predicted": {
+                "BUY": 514,
+                "SELL": 152,
+                "HOLD": 121
+              },
+              "observed": {
+                "BUY": 395,
+                "SELL": 219,
+                "HOLD": 173
+              },
+              "hits": {
+                "BUY": 277,
+                "SELL": 47,
+                "HOLD": 37
+              }
+            }
+          },
+          "sma20": {
+            "strategy": {
+              "net_return": 0.16520715474970293,
+              "max_drawdown": -0.40339318895952037,
+              "trades": 105,
+              "invested_sessions": 525,
+              "win_rate": 0.5428571428571428
+            },
+            "classification": {
+              "eligible": 787,
+              "match": 0.4485387547649301,
+              "predicted": {
+                "BUY": 548,
+                "SELL": 239,
+                "HOLD": 0
+              },
+              "observed": {
+                "BUY": 395,
+                "SELL": 219,
+                "HOLD": 173
+              },
+              "hits": {
+                "BUY": 290,
+                "SELL": 63,
+                "HOLD": 0
+              }
+            }
+          }
+        },
+        "0.02": {
+          "buy_and_hold": {
+            "net_return": 5.7499029987954104,
+            "max_drawdown": -0.269842433125687
+          },
+          "market_maker_subset": {
+            "strategy": {
+              "net_return": -0.6579772998929538,
+              "max_drawdown": -0.7284446930721875,
+              "trades": 97,
+              "invested_sessions": 485,
+              "win_rate": 0.41237113402061853
+            },
+            "classification": {
+              "eligible": 787,
+              "match": 0.397712833545108,
+              "predicted": {
+                "BUY": 514,
+                "SELL": 152,
+                "HOLD": 121
+              },
+              "observed": {
+                "BUY": 289,
+                "SELL": 132,
+                "HOLD": 366
+              },
+              "hits": {
+                "BUY": 217,
+                "SELL": 23,
+                "HOLD": 73
+              }
+            }
+          },
+          "sma20": {
+            "strategy": {
+              "net_return": -0.5987217159892129,
+              "max_drawdown": -0.751954353894595,
+              "trades": 105,
+              "invested_sessions": 525,
+              "win_rate": 0.37142857142857144
+            },
+            "classification": {
+              "eligible": 787,
+              "match": 0.3227445997458704,
+              "predicted": {
+                "BUY": 548,
+                "SELL": 239,
+                "HOLD": 0
+              },
+              "observed": {
+                "BUY": 289,
+                "SELL": 132,
+                "HOLD": 366
+              },
+              "hits": {
+                "BUY": 223,
+                "SELL": 31,
+                "HOLD": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "holdout": {
+      "first": "2025-10-23",
+      "last": "2026-12-16",
+      "sessions": 345,
+      "1": {
+        "0.005": {
+          "buy_and_hold": {
+            "net_return": 1.2883639275650967,
+            "max_drawdown": -0.24071873135378208
+          },
+          "market_maker_subset": {
+            "strategy": {
+              "net_return": -0.2637365035165209,
+              "max_drawdown": -0.38631593090691807,
+              "trades": 109,
+              "invested_sessions": 109,
+              "win_rate": 0.41284403669724773
+            },
+            "classification": {
+              "eligible": 341,
+              "match": 0.375366568914956,
+              "predicted": {
+                "BUY": 210,
+                "SELL": 74,
+                "HOLD": 57
+              },
+              "observed": {
+                "BUY": 138,
+                "SELL": 100,
+                "HOLD": 103
+              },
+              "hits": {
+                "BUY": 87,
+                "SELL": 26,
+                "HOLD": 15
+              }
+            }
+          },
+          "sma20": {
+            "strategy": {
+              "net_return": -0.11716769182390929,
+              "max_drawdown": -0.2922433513538003,
+              "trades": 124,
+              "invested_sessions": 124,
+              "win_rate": 0.45161290322580644
+            },
+            "classification": {
+              "eligible": 341,
+              "match": 0.4046920821114369,
+              "predicted": {
+                "BUY": 237,
+                "SELL": 104,
+                "HOLD": 0
+              },
+              "observed": {
+                "BUY": 138,
+                "SELL": 100,
+                "HOLD": 103
+              },
+              "hits": {
+                "BUY": 101,
+                "SELL": 37,
+                "HOLD": 0
+              }
+            }
+          }
+        },
+        "0.01": {
+          "buy_and_hold": {
+            "net_return": 1.2768646113461766,
+            "max_drawdown": -0.24071873135378208
+          },
+          "market_maker_subset": {
+            "strategy": {
+              "net_return": -0.574838746518568,
+              "max_drawdown": -0.6100265002032037,
+              "trades": 109,
+              "invested_sessions": 109,
+              "win_rate": 0.3211009174311927
+            },
+            "classification": {
+              "eligible": 341,
+              "match": 0.3284457478005865,
+              "predicted": {
+                "BUY": 210,
+                "SELL": 74,
+                "HOLD": 57
+              },
+              "observed": {
+                "BUY": 102,
+                "SELL": 68,
+                "HOLD": 171
+              },
+              "hits": {
+                "BUY": 68,
+                "SELL": 15,
+                "HOLD": 29
+              }
+            }
+          },
+          "sma20": {
+            "strategy": {
+              "net_return": -0.5273057321196017,
+              "max_drawdown": -0.5664274755289905,
+              "trades": 124,
+              "invested_sessions": 124,
+              "win_rate": 0.3467741935483871
+            },
+            "classification": {
+              "eligible": 341,
+              "match": 0.2932551319648094,
+              "predicted": {
+                "BUY": 237,
+                "SELL": 104,
+                "HOLD": 0
+              },
+              "observed": {
+                "BUY": 102,
+                "SELL": 68,
+                "HOLD": 171
+              },
+              "hits": {
+                "BUY": 78,
+                "SELL": 22,
+                "HOLD": 0
+              }
+            }
+          }
+        },
+        "0.02": {
+          "buy_and_hold": {
+            "net_return": 1.2538659789083364,
+            "max_drawdown": -0.24071873135378208
+          },
+          "market_maker_subset": {
+            "strategy": {
+              "net_return": -0.8594082884118589,
+              "max_drawdown": -0.8594082884118589,
+              "trades": 109,
+              "invested_sessions": 109,
+              "win_rate": 0.1743119266055046
+            },
+            "classification": {
+              "eligible": 341,
+              "match": 0.2727272727272727,
+              "predicted": {
+                "BUY": 210,
+                "SELL": 74,
+                "HOLD": 57
+              },
+              "observed": {
+                "BUY": 62,
+                "SELL": 37,
+                "HOLD": 242
+              },
+              "hits": {
+                "BUY": 42,
+                "SELL": 9,
+                "HOLD": 42
+              }
+            }
+          },
+          "sma20": {
+            "strategy": {
+              "net_return": -0.8657699995502395,
+              "max_drawdown": -0.8657699995502395,
+              "trades": 124,
+              "invested_sessions": 124,
+              "win_rate": 0.1935483870967742
+            },
+            "classification": {
+              "eligible": 341,
+              "match": 0.17302052785923755,
+              "predicted": {
+                "BUY": 237,
+                "SELL": 104,
+                "HOLD": 0
+              },
+              "observed": {
+                "BUY": 62,
+                "SELL": 37,
+                "HOLD": 242
+              },
+              "hits": {
+                "BUY": 46,
+                "SELL": 13,
+                "HOLD": 0
+              }
+            }
+          }
+        }
+      },
+      "5": {
+        "0.005": {
+          "buy_and_hold": {
+            "net_return": 1.2883639275650967,
+            "max_drawdown": -0.24071873135378208
+          },
+          "market_maker_subset": {
+            "strategy": {
+              "net_return": 0.5632328868798653,
+              "max_drawdown": -0.25284621945050934,
+              "trades": 38,
+              "invested_sessions": 190,
+              "win_rate": 0.631578947368421
+            },
+            "classification": {
+              "eligible": 337,
+              "match": 0.4540059347181009,
+              "predicted": {
+                "BUY": 209,
+                "SELL": 71,
+                "HOLD": 57
+              },
+              "observed": {
+                "BUY": 178,
+                "SELL": 110,
+                "HOLD": 49
+              },
+              "hits": {
+                "BUY": 120,
+                "SELL": 26,
+                "HOLD": 7
+              }
+            }
+          },
+          "sma20": {
+            "strategy": {
+              "net_return": 0.5372765160585797,
+              "max_drawdown": -0.2372432100167533,
+              "trades": 43,
+              "invested_sessions": 215,
+              "win_rate": 0.5116279069767442
+            },
+            "classification": {
+              "eligible": 337,
+              "match": 0.516320474777448,
+              "predicted": {
+                "BUY": 236,
+                "SELL": 101,
+                "HOLD": 0
+              },
+              "observed": {
+                "BUY": 178,
+                "SELL": 110,
+                "HOLD": 49
+              },
+              "hits": {
+                "BUY": 132,
+                "SELL": 42,
+                "HOLD": 0
+              }
+            }
+          }
+        },
+        "0.01": {
+          "buy_and_hold": {
+            "net_return": 1.2768646113461766,
+            "max_drawdown": -0.24071873135378208
+          },
+          "market_maker_subset": {
+            "strategy": {
+              "net_return": 0.2908744631449345,
+              "max_drawdown": -0.2931239771969474,
+              "trades": 38,
+              "invested_sessions": 190,
+              "win_rate": 0.5789473684210527
+            },
+            "classification": {
+              "eligible": 337,
+              "match": 0.4391691394658754,
+              "predicted": {
+                "BUY": 209,
+                "SELL": 71,
+                "HOLD": 57
+              },
+              "observed": {
+                "BUY": 159,
+                "SELL": 98,
+                "HOLD": 80
+              },
+              "hits": {
+                "BUY": 111,
+                "SELL": 22,
+                "HOLD": 15
+              }
+            }
+          },
+          "sma20": {
+            "strategy": {
+              "net_return": 0.2378638735057248,
+              "max_drawdown": -0.27105441981886413,
+              "trades": 43,
+              "invested_sessions": 215,
+              "win_rate": 0.4883720930232558
+            },
+            "classification": {
+              "eligible": 337,
+              "match": 0.4688427299703264,
+              "predicted": {
+                "BUY": 236,
+                "SELL": 101,
+                "HOLD": 0
+              },
+              "observed": {
+                "BUY": 159,
+                "SELL": 98,
+                "HOLD": 80
+              },
+              "hits": {
+                "BUY": 121,
+                "SELL": 37,
+                "HOLD": 0
+              }
+            }
+          }
+        },
+        "0.02": {
+          "buy_and_hold": {
+            "net_return": 1.2538659789083364,
+            "max_drawdown": -0.24071873135378208
+          },
+          "market_maker_subset": {
+            "strategy": {
+              "net_return": -0.1223173950726687,
+              "max_drawdown": -0.3848221625750631,
+              "trades": 38,
+              "invested_sessions": 190,
+              "win_rate": 0.42105263157894735
+            },
+            "classification": {
+              "eligible": 337,
+              "match": 0.3827893175074184,
+              "predicted": {
+                "BUY": 209,
+                "SELL": 71,
+                "HOLD": 57
+              },
+              "observed": {
+                "BUY": 126,
+                "SELL": 69,
+                "HOLD": 142
+              },
+              "hits": {
+                "BUY": 86,
+                "SELL": 17,
+                "HOLD": 26
+              }
+            }
+          },
+          "sma20": {
+            "strategy": {
+              "net_return": -0.20001696798194246,
+              "max_drawdown": -0.4280081662138929,
+              "trades": 43,
+              "invested_sessions": 215,
+              "win_rate": 0.37209302325581395
+            },
+            "classification": {
+              "eligible": 337,
+              "match": 0.3620178041543027,
+              "predicted": {
+                "BUY": 236,
+                "SELL": 101,
+                "HOLD": 0
+              },
+              "observed": {
+                "BUY": 126,
+                "SELL": 69,
+                "HOLD": 142
+              },
+              "hits": {
+                "BUY": 94,
+                "SELL": 28,
+                "HOLD": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "all_three_present": 1122,
+  "eligible_signal_sessions": 1134,
+  "cost_model": "one equivalent haircut on sale",
+  "included_weights": {
+    "gold18_trend": 0.34,
+    "coin_trend": 0.07,
+    "gold_trend": 0.14
+  }
+}

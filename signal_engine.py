@@ -46,12 +46,13 @@ import urllib.request
 import urllib.parse
 from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
-from signal_freshness import (BTC, DAILY, FX, FX_SKEW, NEWS, QUOTE,
+from signal_freshness import (BTC, DAILY, NEWS, QUOTE,
                               epoch_time, evaluate, expiry, observed)
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "signal.json")
 IRAN_GOLD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "iran_gold.json")
 TV_HISTORY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "market_history.json")
+USDT_DAILY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "usdt_daily.json")
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                     "(KHTML, like Gecko) Chrome/124.0 Safari/537.36",
       "Accept": "application/json,text/html,application/xml,*/*"}
@@ -408,13 +409,55 @@ def fetch_headlines(now):
 
 
 # ------------------------------------------------------------------ Scorers ---
-def s_wedge(wallex, tgju):
-    u = wallex.get("usdt_toman")
-    fx = tgju.get("usd_toman")
-    if not u or not fx or u <= 0 or fx <= 0:
-        return None, None
-    prem = (u / fx - 1.0) * 100
-    return clamp(-prem / 7.0), prem
+def daily_usdt_wedge(usd_rows, usdt_doc, now):
+    """USDT premium over free USD on the latest common dated close.
+
+    TGJU's intraday dollar quote carries no verifiable date, so the wedge
+    compares dated closes: TGJU free-dollar closes (iran_gold close_history)
+    against Wallex USDT observations accumulated by fetch_usdt_daily.py,
+    matched on the latest shared Asia/Tehran date within the daily window.
+    """
+    def dated(rows, value_key):
+        out, conflicts = {}, set()
+        for row in rows or []:
+            if not isinstance(row, dict):
+                continue
+            day = observed(row.get("date"), date_tz=IRAN_TZ)
+            px = row.get(value_key)
+            if day is None or isinstance(px, bool) or not isinstance(px, (int, float)) \
+                    or not math.isfinite(px) or px <= 0:
+                continue
+            if day in out and out[day] != px:
+                conflicts.add(day)
+            out[day] = px
+        return {d: v for d, v in out.items() if d not in conflicts}
+
+    usd = dated(usd_rows, "close")
+    observations = (usdt_doc or {}).get("observations") or {}
+    usdt = {}
+    if isinstance(observations, dict):
+        for stamp, entry in observations.items():
+            if not isinstance(entry, dict):
+                continue
+            day = observed(stamp, date_tz=IRAN_TZ)
+            at = observed(entry.get("observed_at"))
+            px = entry.get("price")
+            if day is None or at is None or at.astimezone(IRAN_TZ).date() != day.date() \
+                    or isinstance(px, bool) or not isinstance(px, (int, float)) \
+                    or not math.isfinite(px) or px <= 0:
+                continue
+            usdt[day] = px
+    common = sorted(set(usd).intersection(usdt), reverse=True)
+    if not common:
+        return None
+    day = common[0]
+    deadline = expiry(day, now, DAILY)
+    if deadline is None:
+        return None
+    prem = (usdt[day] / usd[day] - 1.0) * 100
+    return {"score": clamp(-prem / 7.0), "premium_pct": prem,
+            "date": day.date().isoformat(), "deadline": deadline,
+            "usdt_close": usdt[day], "usd_close": usd[day]}
 
 
 def s_trend(b, key="chg_20d_pct"):
@@ -574,18 +617,6 @@ def build_signal(now=None):
     if not head.get("ok"):
         errors.append("no verified recent headline observations")
 
-    # Never substitute a request timestamp for a quote observation.
-    usd_at = observed(tgju.get("usd_observed_at"))
-    usdt_at = observed(wallex.get("usdt_observed_at"))
-    usd_expiry, usdt_expiry = expiry(usd_at, now, FX), expiry(usdt_at, now, FX)
-    wedge_expiry = (min(usd_expiry, usdt_expiry)
-                    if usd_expiry and usdt_expiry and abs(usd_at - usdt_at) <= FX_SKEW else None)
-    if not wedge_expiry:
-        errors.append("USD/USDT observations missing, stale or not time-aligned")
-    elif not wallex.get("usdt_toman") or not tgju.get("usd_toman"):
-        wedge_expiry = None
-        errors.append("USD/USDT observations missing valid prices")
-
     # --- melt / premium ---
     oz_usd = (gold_block or {}).get("last")
     history = iran_snapshot.get("close_history") or {}
@@ -595,8 +626,15 @@ def build_signal(now=None):
     if not coin_premium:
         errors.append("coin premium unavailable: not enough fresh aligned closes")
 
+    # Daily wedge: accumulated Wallex USDT observations aligned by date
+    # with TGJU dated free-dollar closes. Intraday quotes alone never count.
+    daily_wedge = daily_usdt_wedge(history.get("usd_free"), load_json(USDT_DAILY), now)
+    if daily_wedge is None:
+        errors.append("daily USD/USDT wedge unavailable: no common dated closes within 96h")
+
     # --- input scores ---
-    wedge_s, wedge_prem = s_wedge(wallex, tgju)
+    wedge_s = daily_wedge["score"] if daily_wedge else None
+    wedge_prem = daily_wedge["premium_pct"] if daily_wedge else None
     gold_trend = blend(s_trend(gold_block, "chg_20d_pct"),
                        s_trend(gold_block, "chg_5d_pct"), s_ma(gold_block))
     dxy_s = blend(s_trend(dxy_block, "chg_20d_pct"),
@@ -644,20 +682,18 @@ def build_signal(now=None):
                          if binance and s_btc(binance) is not None else source_time(btc_tv))
     deadlines.update({
         "btc": expiry(btc_at, now, btc_limit),
-        "usdt_wedge": wedge_expiry,
+        "usdt_wedge": (daily_wedge or {}).get("deadline"),
         "us10y": expiry(observed((cnbc.get("us10y") or {}).get("time")), now, QUOTE),
         "iran_escalation": expiry(observed(head.get("observed_at")), now, NEWS),
         "coin_premium": coin_premium.get("deadline"),
     })
 
     # Display validity is capped separately from the generation gate
-    # above: intraday sources (Binance 15m ticker, FX wedge 10m window)
-    # must be fresh when the signal is built, but must not expire a
-    # twice-daily verdict minutes later. Daily/quote/news deadlines and
-    # the 18h snapshot cap still apply. If the wedge becomes a
-    # daily-aligned input, give it its real daily deadline here.
+    # above: the intraday Binance ticker must be fresh when the signal is
+    # built, but must not expire a twice-daily verdict minutes later.
+    # Daily/quote/news deadlines (including the daily USD/USDT wedge) and
+    # the 18h snapshot cap still apply.
     validity_deadlines = dict(deadlines)
-    validity_deadlines["usdt_wedge"] = None
     if binance and s_btc(binance) is not None:
         validity_deadlines["btc"] = None
 
@@ -688,8 +724,11 @@ def build_signal(now=None):
         "usd_reported_clock_unverified": tgju.get("usd_reported_clock"),
         "usd_observed_at": tgju.get("usd_observed_at"),
         "usdt_observed_at": wallex.get("usdt_observed_at"),
-        "usd_usdt_alignment_verified": wedge_expiry is not None,
-        "usdt_premium_pct": round(wedge_prem, 2) if wedge_expiry and wedge_prem is not None else None,
+        "usd_usdt_alignment_verified": daily_wedge is not None,
+        "usdt_premium_pct": round(wedge_prem, 2) if wedge_prem is not None else None,
+        "usdt_wedge_as_of": (daily_wedge or {}).get("date"),
+        "usdt_wedge_usdt_close": (daily_wedge or {}).get("usdt_close"),
+        "usdt_wedge_usd_close": (daily_wedge or {}).get("usd_close"),
         "gold_oz_usd": oz_usd,
         "gold_20d_pct": round(gold_block["chg_20d_pct"], 2) if gold_block and gold_block.get("chg_20d_pct") is not None else None,
         "us10y": cnbc.get("us10y", {}).get("last") if cnbc.get("us10y") else None,

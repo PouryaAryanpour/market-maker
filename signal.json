@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-19T13:04:40.521749+03:30",
-  "generated_at_display": "2026-12-19 13:04 Iran",
+  "generated_at": "2026-12-19T13:33:22.624557+03:30",
+  "generated_at_display": "2026-12-19 13:33 Iran",
   "asset_dollar": {
     "label": "Dollar / Tether",
     "data_coverage": 0.845,
@@ -116,13 +116,16 @@
     "reason": "score -0.17"
   },
   "raw": {
-    "usdt_toman": 293042.0,
+    "usdt_toman": 293594.0,
     "usd_free_toman": 288690.0,
     "usd_reported_clock_unverified": "13:00:57",
     "usd_observed_at": null,
-    "usdt_observed_at": "2026-12-19T09:34:37+00:00",
+    "usdt_observed_at": "2026-12-19T10:03:23+00:00",
     "usd_usdt_alignment_verified": false,
     "usdt_premium_pct": null,
+    "usdt_wedge_as_of": null,
+    "usdt_wedge_usdt_close": null,
+    "usdt_wedge_usd_close": null,
     "gold_oz_usd": 3657.895,
     "gold_20d_pct": 3.38,
     "us10y": 4.985,
@@ -132,7 +135,7 @@
     "vix": 17.39,
     "vix_20d_pct": -38.85,
     "spx": 7301.33,
-    "btc": 46997.54,
+    "btc": 47017.18,
     "coin_emami_toman": 253975000.0,
     "coin_emami_20d_pct": -3.063,
     "coin_premium_pct": 1.53,
@@ -160,6 +163,6 @@
   ],
   "errors": [
     "Binance BTC observation unverified or stale; checking TradingView fallback",
-    "USD/USDT observations missing, stale or not time-aligned"
+    "daily USD/USDT wedge unavailable: no common dated closes within 96h"
   ]
 }

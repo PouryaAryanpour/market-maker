@@ -12,7 +12,8 @@ ROOT = Path(__file__).parent
 ASSETS = ("asset_dollar", "asset_gold", "asset_coin", "asset_meshgal", "asset_gold18")
 
 
-def build(*, history=None, iran=None, fx=None, wallex=None, cnbc=None, binance=None):
+def build(*, history=None, iran=None, fx=None, wallex=None, cnbc=None, binance=None,
+          close_history=None, usdt_daily=None):
     if history is None:
         history = {}
     if iran is None:
@@ -25,8 +26,16 @@ def build(*, history=None, iran=None, fx=None, wallex=None, cnbc=None, binance=N
         "fetch_binance": binance,
         "fetch_headlines": {},
     }
+
+    def _load(path, key=None):
+        if key == "series":
+            return history
+        if "usdt_daily" in str(path):
+            return usdt_daily or {}
+        return {"instruments": iran, "close_history": close_history or {}}
+
     with patch.multiple(s, **{k: lambda *a, value=v: value for k, v in mocks.items()}), \
-         patch.object(s, "load_json", side_effect=lambda p, key=None: history if key == "series" else {"instruments": iran}):
+         patch.object(s, "load_json", side_effect=_load):
         return s.build_signal(now=NOW)
 
 
@@ -109,16 +118,57 @@ class FreshnessTests(unittest.TestCase):
         self.assertIn(gold["verdict"], ("BUY", "SELL", "HOLD"))
         self.assertEqual(gold["valid_until"], (NOW + timedelta(hours=18)).isoformat())
 
-    def test_usd_tether_undated_or_out_of_sync_does_not_count(self):
-        w = {"ok": True, "usdt_toman": 300000}
+    def test_wedge_requires_common_dated_daily_closes(self):
+        # Intraday Wallex/TGJU quotes alone never count: without dated daily
+        # closes on a common date, the required wedge input stays missing.
+        w = {"ok": True, "usdt_toman": 300000, "usdt_observed_at": NOW.isoformat()}
         fx = {"ok": True, "usd_toman": 290000, "usd_observed_at": NOW.isoformat()}
-        for w_stamp in (None, (NOW - timedelta(minutes=5)).isoformat()):
-            a = build(fx=fx, wallex={**w, "usdt_observed_at": w_stamp})["asset_dollar"]
-            self.assertNotIn("usdt_wedge", a["inputs_used"])
-            self.assertEqual(a["verdict"], "INSUFFICIENT_DATA")
-        a = build(fx=fx, wallex={**w, "usdt_observed_at": NOW.isoformat()})["asset_dollar"]
-        self.assertIn("usdt_wedge", a["inputs_used"])
-        self.assertEqual(a["verdict"], "INSUFFICIENT_DATA")  # not enough total coverage
+        a = build(fx=fx, wallex=w)["asset_dollar"]
+        self.assertNotIn("usdt_wedge", a["inputs_used"])
+        self.assertEqual(a["verdict"], "INSUFFICIENT_DATA")
+
+    def test_daily_wedge_uses_latest_common_date(self):
+        usd = [{"date": "2026-12-15", "close": 286500}, {"date": "2026-12-16", "close": 290000}]
+        doc = {"observations": {
+            "2026-12-15": {"price": 289000, "observed_at": "2026-12-15T12:00:00+00:00"},
+            "2026-12-16": {"price": 295000, "observed_at": "2026-12-16T07:00:00+00:00"},
+        }}
+        w = s.daily_usdt_wedge(usd, doc, NOW)
+        self.assertIsNotNone(w)
+        self.assertEqual(w["date"], "2026-12-16")
+        self.assertAlmostEqual(w["premium_pct"], (295000 / 290000 - 1) * 100, places=6)
+        self.assertEqual(w["usdt_close"], 295000)
+        self.assertEqual(w["usd_close"], 290000)
+
+    def test_daily_wedge_stale_or_misdated_is_rejected(self):
+        stale_usd = [{"date": "2026-12-01", "close": 280000}]
+        stale_doc = {"observations": {
+            "2026-12-01": {"price": 283000, "observed_at": "2026-12-01T12:00:00+00:00"}}}
+        self.assertIsNone(s.daily_usdt_wedge(stale_usd, stale_doc, NOW))
+        misdated_doc = {"observations": {
+            "2026-12-15": {"price": 289000, "observed_at": "2026-12-16T12:00:00+00:00"}}}
+        self.assertIsNone(s.daily_usdt_wedge(
+            [{"date": "2026-12-15", "close": 286500}], misdated_doc, NOW))
+
+    def test_dollar_verdict_with_aligned_daily_wedge(self):
+        trend = {"last": 5000, "bar_at": "2026-12-15T12:00:00Z",
+                 "chg_20d_pct": 12, "chg_5d_pct": 12}
+        history = {k: trend for k in ("gold", "dxy", "oil", "brent", "vix", "spx", "btc")}
+        block = {"last": 1, "chg_20d_pct": 12, "chg_5d_pct": 12,
+                 "last_date": "2026/12/15", "price_field": "close"}
+        out = build(
+            history=history,
+            iran={"coin_emami": block, "gold18": block, "mesghal": block},
+            close_history={"usd_free": [{"date": "2026-12-15", "close": 286500}]},
+            usdt_daily={"observations": {
+                "2026-12-15": {"price": 290000, "observed_at": "2026-12-15T12:00:00+00:00"}}},
+        )
+        dollar = out["asset_dollar"]
+        self.assertIn("usdt_wedge", dollar["inputs_used"])
+        self.assertIn(dollar["verdict"], ("BUY", "SELL", "HOLD"))
+        self.assertEqual(dollar["valid_until"], (NOW + timedelta(hours=18)).isoformat())
+        self.assertEqual(out["raw"]["usdt_wedge_as_of"], "2026-12-15")
+        self.assertEqual(out["raw"]["usdt_premium_pct"], round((290000 / 286500 - 1) * 100, 2))
 
     def test_headlines_require_publication_date(self):
         xml = """<rss><channel>

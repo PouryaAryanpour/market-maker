@@ -113,6 +113,12 @@ jobs:
             echo "::warning::Treasury refresh failed; the previous official snapshot was retained, if present."
           fi
 
+      - name: Record Wallex USDT daily observation
+        run: |
+          if ! python3 fetch_usdt_daily.py; then
+            echo "::warning::USDT daily observation failed; previous series retained, if present."
+          fi
+
       - name: Regenerate the signal
         run: python3 signal_engine.py --print
 

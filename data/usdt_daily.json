@@ -1,11 +1,11 @@
 {
   "observations": {
     "2026-12-19": {
-      "observed_at": "2026-12-19T10:03:18+00:00",
-      "price": 293594.0
+      "observed_at": "2026-12-19T14:29:10+00:00",
+      "price": 291388.0
     }
   },
   "source": "wallex_latest_trade",
   "unit": "toman_per_usdt",
-  "updated_at": "2026-12-19T10:03:22.550692+00:00"
+  "updated_at": "2026-12-19T14:29:33.367071+00:00"
 }

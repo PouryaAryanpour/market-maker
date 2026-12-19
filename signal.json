@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-19T13:33:22.624557+03:30",
-  "generated_at_display": "2026-12-19 13:33 Iran",
+  "generated_at": "2026-12-19T17:59:33.423181+03:30",
+  "generated_at_display": "2026-12-19 17:59 Iran",
   "asset_dollar": {
     "label": "Dollar / Tether",
     "data_coverage": 0.845,
@@ -48,9 +48,9 @@
       "usdt_wedge"
     ],
     "valid_until": "2026-12-20T01:34:24+00:00",
-    "score": -0.107,
-    "verdict": "HOLD",
-    "reason": "score -0.11"
+    "score": -0.175,
+    "verdict": "SELL",
+    "reason": "score -0.17"
   },
   "asset_coin": {
     "label": "Coin (Emami)",
@@ -69,9 +69,9 @@
       "usdt_wedge"
     ],
     "valid_until": "2026-12-20T01:34:24+00:00",
-    "score": -0.373,
+    "score": -0.411,
     "verdict": "SELL",
-    "reason": "score -0.37"
+    "reason": "score -0.41"
   },
   "asset_meshgal": {
     "label": "Mesghal",
@@ -90,9 +90,9 @@
       "usdt_wedge"
     ],
     "valid_until": "2026-12-20T01:34:24+00:00",
-    "score": -0.153,
-    "verdict": "HOLD",
-    "reason": "score -0.15"
+    "score": -0.212,
+    "verdict": "SELL",
+    "reason": "score -0.21"
   },
   "asset_gold18": {
     "label": "Gold 18k (per gram)",
@@ -111,16 +111,16 @@
       "usdt_wedge"
     ],
     "valid_until": "2026-12-20T01:34:24+00:00",
-    "score": -0.17,
+    "score": -0.223,
     "verdict": "SELL",
-    "reason": "score -0.17"
+    "reason": "score -0.22"
   },
   "raw": {
-    "usdt_toman": 293594.0,
-    "usd_free_toman": 288690.0,
-    "usd_reported_clock_unverified": "13:00:57",
+    "usdt_toman": 291388.0,
+    "usd_free_toman": 286970.0,
+    "usd_reported_clock_unverified": "17:01:56",
     "usd_observed_at": null,
-    "usdt_observed_at": "2026-12-19T10:03:23+00:00",
+    "usdt_observed_at": "2026-12-19T14:29:10+00:00",
     "usd_usdt_alignment_verified": false,
     "usdt_premium_pct": null,
     "usdt_wedge_as_of": null,
@@ -135,7 +135,7 @@
     "vix": 17.39,
     "vix_20d_pct": -38.85,
     "spx": 7301.33,
-    "btc": 47017.18,
+    "btc": 47264.69,
     "coin_emami_toman": 253975000.0,
     "coin_emami_20d_pct": -3.063,
     "coin_premium_pct": 1.53,
@@ -152,14 +152,14 @@
     "melt_gold18_toman": 25620926.0,
     "melt_coin_toman": 250142223.0,
     "melt_meshgal_toman": 110977553.0,
-    "escalation_score": 1.0,
-    "headlines_scanned": 4
+    "escalation_score": 0.5,
+    "headlines_scanned": 6
   },
   "headline_samples": [
-    "Hezbollah supporters launch fireworks toward govt headquarters",
+    "Iran targets ship-to-ship transfers – can it drive down Hormuz shipping?",
     "Miliband warns US against renewing hostilities against Iran",
-    "‘Shielding families from collapse’: Yemeni women take on low-paid jobs",
-    "Two Iranian men jailed for spying on UK-based journalists"
+    "Iraq seizes Kataib Hezbollah weapons: Inside the push to disarm groups",
+    "Senior Iranian scholar says Iraq’s PM has ‘no legitimacy’, is ‘obeying’ US"
   ],
   "errors": [
     "Binance BTC observation unverified or stale; checking TradingView fallback",

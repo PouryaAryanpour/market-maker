@@ -1,83 +1,20 @@
 {
-  "fetched_at": "2026-12-19T10:03:21.534094+00:00",
-  "fetched_at_iran": "2026-12-19 13:33 Iran",
+  "fetched_at": "2026-12-19T14:29:31.956273+00:00",
+  "fetched_at_iran": "2026-12-19 17:59 Iran",
   "fear_greed": {
     "value": 12,
     "classification": "Extreme Fear",
     "source": "alternative.me",
-    "fetched_at": "2026-12-19T10:03:21.064865+00:00"
+    "fetched_at": "2026-12-19T14:29:31.776733+00:00"
   },
   "btc_dominance": {
-    "btc_dominance_pct": 53.36,
-    "total_market_cap_usd": 1774418650072.912,
+    "btc_dominance_pct": 53.52,
+    "total_market_cap_usd": 1775645414573.4946,
     "source": "coingecko.global",
-    "fetched_at": "2026-12-19T10:03:21.142544+00:00"
+    "fetched_at": "2026-12-19T14:29:31.881435+00:00"
   },
   "etf_flow": {
-    "total_net_flow_m": 49138.0,
-    "daily_flows": [
-      {
-        "date": "01 Dec 2026",
-        "net_flow_m": -314.4
-      },
-      {
-        "date": "02 Dec 2026",
-        "net_flow_m": 190.2
-      },
-      {
-        "date": "03 Dec 2026",
-        "net_flow_m": -715.6
-      },
-      {
-        "date": "04 Dec 2026",
-        "net_flow_m": -535.7
-      },
-      {
-        "date": "07 Dec 2026",
-        "net_flow_m": 214.0
-      },
-      {
-        "date": "08 Dec 2026",
-        "net_flow_m": 418.2
-      },
-      {
-        "date": "09 Dec 2026",
-        "net_flow_m": 177.1
-      },
-      {
-        "date": "10 Dec 2026",
-        "net_flow_m": -40.8
-      },
-      {
-        "date": "11 Dec 2026",
-        "net_flow_m": -197.2
-      },
-      {
-        "date": "14 Dec 2026",
-        "net_flow_m": -293.2
-      },
-      {
-        "date": "15 Dec 2026",
-        "net_flow_m": -250.8
-      },
-      {
-        "date": "16 Dec 2026",
-        "net_flow_m": -281.6
-      },
-      {
-        "date": "17 Dec 2026",
-        "net_flow_m": -89.4
-      },
-      {
-        "date": "18 Dec 2026",
-        "net_flow_m": 12.6
-      }
-    ],
-    "latest_daily": {
-      "date": "18 Dec 2026",
-      "net_flow_m": 12.6
-    },
-    "source": "farside.co.uk via jina.ai",
-    "fetched_at": "2026-12-19T10:03:21.534078+00:00"
+    "error": "HTTP Error 401: Unauthorized",
+    "source": "farside"
   }
 }

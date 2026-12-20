@@ -1,12 +1,12 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-20T02:49:02.180976+03:30",
-  "generated_at_display": "2026-12-20 02:49 Iran",
+  "generated_at": "2026-12-20T18:14:44.602049+03:30",
+  "generated_at_display": "2026-12-20 18:14 Iran",
   "asset_dollar": {
     "label": "Dollar / Tether",
-    "data_coverage": 0.845,
+    "data_coverage": 0.887,
     "inputs_used": [
-      "us10y",
+      "usdt_wedge",
       "gold_trend",
       "dxy",
       "oil",
@@ -20,18 +20,18 @@
     ],
     "inputs_total": 12,
     "missing_or_stale": [
-      "usdt_wedge"
+      "us10y"
     ],
-    "valid_until": null,
-    "score": null,
-    "verdict": "INSUFFICIENT_DATA",
-    "reason": "required input missing, unverified or stale: usdt_wedge"
+    "valid_until": "2026-12-20T17:17:44+00:00",
+    "score": 0.02,
+    "verdict": "HOLD",
+    "reason": "score +0.02"
   },
   "asset_gold": {
     "label": "Gold (ounce + 18k)",
-    "data_coverage": 0.946,
+    "data_coverage": 0.925,
     "inputs_used": [
-      "us10y",
+      "usdt_wedge",
       "gold_trend",
       "dxy",
       "oil",
@@ -45,41 +45,41 @@
     ],
     "inputs_total": 12,
     "missing_or_stale": [
-      "usdt_wedge"
+      "us10y"
     ],
-    "valid_until": "2026-12-20T01:34:24+00:00",
-    "score": -0.107,
+    "valid_until": "2026-12-20T17:17:44+00:00",
+    "score": -0.088,
     "verdict": "HOLD",
-    "reason": "score -0.11"
+    "reason": "score -0.09"
   },
   "asset_coin": {
     "label": "Coin (Emami)",
-    "data_coverage": 0.912,
+    "data_coverage": 0.945,
     "inputs_used": [
       "coin_trend",
       "coin_premium",
       "gold18_trend",
-      "us10y",
+      "usdt_wedge",
       "gold_trend",
       "iran_escalation",
       "vix"
     ],
     "inputs_total": 8,
     "missing_or_stale": [
-      "usdt_wedge"
+      "us10y"
     ],
-    "valid_until": "2026-12-20T01:34:24+00:00",
-    "score": -0.373,
+    "valid_until": "2026-12-20T17:17:44+00:00",
+    "score": -0.338,
     "verdict": "SELL",
-    "reason": "score -0.37"
+    "reason": "score -0.34"
   },
   "asset_meshgal": {
     "label": "Mesghal",
-    "data_coverage": 0.906,
+    "data_coverage": 0.941,
     "inputs_used": [
       "mesghal_trend",
       "coin_trend",
-      "us10y",
+      "usdt_wedge",
       "gold_trend",
       "iran_escalation",
       "vix",
@@ -87,20 +87,20 @@
     ],
     "inputs_total": 8,
     "missing_or_stale": [
-      "usdt_wedge"
+      "us10y"
     ],
-    "valid_until": "2026-12-20T01:34:24+00:00",
-    "score": -0.153,
+    "valid_until": "2026-12-20T17:17:44+00:00",
+    "score": -0.127,
     "verdict": "HOLD",
-    "reason": "score -0.15"
+    "reason": "score -0.13"
   },
   "asset_gold18": {
     "label": "Gold 18k (per gram)",
-    "data_coverage": 0.909,
+    "data_coverage": 0.943,
     "inputs_used": [
       "gold18_trend",
       "coin_trend",
-      "us10y",
+      "usdt_wedge",
       "gold_trend",
       "iran_escalation",
       "vix",
@@ -108,24 +108,24 @@
     ],
     "inputs_total": 8,
     "missing_or_stale": [
-      "usdt_wedge"
+      "us10y"
     ],
-    "valid_until": "2026-12-20T01:34:24+00:00",
-    "score": -0.17,
-    "verdict": "SELL",
-    "reason": "score -0.17"
+    "valid_until": "2026-12-20T17:17:44+00:00",
+    "score": -0.144,
+    "verdict": "HOLD",
+    "reason": "score -0.14"
   },
   "raw": {
-    "usdt_toman": 291100.0,
-    "usd_free_toman": 288690.0,
-    "usd_reported_clock_unverified": "13:00:57",
+    "usdt_toman": 291501.0,
+    "usd_free_toman": 289000.0,
+    "usd_reported_clock_unverified": "18:03:48",
     "usd_observed_at": null,
-    "usdt_observed_at": "2026-12-19T19:59:14+00:00",
-    "usd_usdt_alignment_verified": false,
-    "usdt_premium_pct": null,
-    "usdt_wedge_as_of": null,
-    "usdt_wedge_usdt_close": null,
-    "usdt_wedge_usd_close": null,
+    "usdt_observed_at": "2026-12-20T14:44:32+00:00",
+    "usd_usdt_alignment_verified": true,
+    "usdt_premium_pct": 1.25,
+    "usdt_wedge_as_of": "2026-12-19",
+    "usdt_wedge_usdt_close": 291100.0,
+    "usdt_wedge_usd_close": 287500.0,
     "gold_oz_usd": 3657.895,
     "gold_20d_pct": 3.38,
     "us10y": 4.985,
@@ -135,34 +135,33 @@
     "vix": 17.39,
     "vix_20d_pct": -38.85,
     "spx": 7301.33,
-    "btc": 47081.95,
-    "coin_emami_toman": 253975000.0,
-    "coin_emami_20d_pct": -3.063,
-    "coin_premium_pct": 1.53,
-    "coin_premium_20d_ago_pct": 7.33,
-    "coin_premium_as_of": "2026-12-17",
-    "coin_premium_reference_date": "2026-11-18",
-    "mesghal_toman": 108899000.0,
-    "mesghal_20d_pct": -0.998,
-    "mesghal_premium_pct": -1.87,
-    "gold18_toman": 25140800.0,
-    "gold18_20d_pct": -1.0,
-    "gold18_premium_pct": -1.87,
-    "coin_bahar_toman": 248600000.0,
-    "melt_gold18_toman": 25620926.0,
-    "melt_coin_toman": 250142223.0,
-    "melt_meshgal_toman": 110977553.0,
+    "btc": 46302.12,
+    "coin_emami_toman": 251660000.0,
+    "coin_emami_20d_pct": -3.68,
+    "coin_premium_pct": 1.74,
+    "coin_premium_20d_ago_pct": 7.06,
+    "coin_premium_as_of": "2026-12-19",
+    "coin_premium_reference_date": "2026-11-19",
+    "mesghal_toman": 109175000.0,
+    "mesghal_20d_pct": -1.06,
+    "mesghal_premium_pct": -0.51,
+    "gold18_toman": 25202700.0,
+    "gold18_20d_pct": -1.071,
+    "gold18_premium_pct": -0.52,
+    "coin_bahar_toman": 247410000.0,
+    "melt_gold18_toman": 25335028.0,
+    "melt_coin_toman": 247350942.0,
+    "melt_meshgal_toman": 109739179.0,
     "escalation_score": 1.0,
-    "headlines_scanned": 4
+    "headlines_scanned": 7
   },
   "headline_samples": [
-    "Houthis claim strikes on Saudi power stations, urge port evacuations",
-    "Saudi-led strikes hit Sanaa as Houthis target Saudi power stations",
+    "War and poverty put pregnant women’s lives at risk in Yemen",
     "Miliband warns US against renewing hostilities against Iran",
-    "Two Iranian men jailed for spying on UK-based journalists"
+    "Saudi-led coalition says Houthi drone hits Jeddah gas facility",
+    "Tens of thousands of Hezbollah supporters stage mass protest in central Beirut"
   ],
   "errors": [
-    "Binance BTC observation unverified or stale; checking TradingView fallback",
-    "daily USD/USDT wedge unavailable: no common dated closes within 96h"
+    "Binance BTC observation unverified or stale; checking TradingView fallback"
   ]
 }

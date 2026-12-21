@@ -44,7 +44,7 @@ if (typeof document !== "undefined") {
     eventStatus.textContent = next
       ? "Next selected event: " + next.dataset.eventLabel + " · " +
         timeFormat.format(new Date(next.dataset.eventAt)) + " Tehran"
-      : "Next selected event: unavailable in the saved calendar";
+      : "Next selected event: unavailable — saved schedule may have expired";
     if (submitted) status.textContent = assessNqScenario(submitted, now, market.dataset, Boolean(next));
   }
   form.addEventListener("submit", (event) => {

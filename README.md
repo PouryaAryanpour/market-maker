@@ -1,8 +1,8 @@
 # Market Maker — مارکت میکر
 
-**One verdict per asset: BUY, SELL or HOLD** — دلار، طلا، سکه امامی، مثقال و طلای ۱۸ عیار ایران، به‌علاوه نسبت طلا به نقره، شاخص ترس و طمع، دامیننس بیت‌کوین و جریان پول ETF بیت‌کوین.
+**One verdict per asset: BUY, SELL or HOLD** — دلار، طلا، سکه امامی، مثقال و طلای ۱۸ عیار ایران، به‌علاوه نسبت طلا به نقره، شاخص ترس و طمع، دامیننس بیت‌کوین و جریان پول ETF بیت‌کوین. چند کارت کانتکست (منحنی بازده رسمی آمریکا، تقویم اقتصاد کلان، زمینه بازار و استرس اعتبار خانوار) و یک سناریوی دستی نزدک هم بدون حکم روی صفحه هستند و در امتیازها دخالت ندارند.
 
-ده کارت شیشه‌ای (frosted glass) روی یک صفحه، هر کارت فقط یک کلمه: **خرید، فروش یا نگهداری**.
+ده کارت حکم‌دار شیشه‌ای (frosted glass) روی یک صفحه، هر کارت فقط یک کلمه: **خرید، فروش یا نگهداری** — به‌علاوه کارت‌های کانتکست و سناریوی دستی بدون حکم.
 
 🔗 **Live:** https://pouryaaryanpour.github.io/market-maker/
 
@@ -20,6 +20,11 @@
 | Fear & Greed | ترس (≤45): خرید · طمع شدید (≥76): فروش |
 | BTC Dominance | زیر ۵۰٪: خرید (فصل آلت‌کوین) · بالای ۶۰٪: فروش |
 | BTC ETF Net Flow | میانگین ۵ روزه ورود پول: بالای +100M$ خرید · زیر ‎−100M$‎ فروش |
+| U.S. Treasury curve | کانتکست رسمی بدون حکم: شیب 10Y−3M و 10Y−2Y از بازده‌های روزانه خزانه‌داری آمریکا |
+| U.S. macro calendar | تقویم دستی رویدادهای منتخب آمریکا به وقت تهران، بدون سیگنال |
+| Market context | تغییر ۵ روزه DXY/VIX/SPX/نفت از اسنپ‌شات TradingView، بدون حکم |
+| NQ scenario | چک دستی سناریو روی قرارداد آتی نزدک (بدون فید زنده یا سفارش) |
+| U.S. credit stress | کانتکست فصلی اعتبار خانوار آمریکا، بدون اسکور |
 
 ## نحوه کار
 
@@ -111,3 +116,38 @@ The initial snapshot is a current-release comparison, not a point-in-time histor
 For future replay, append verified release vintages and use only values known at the replay time.
 Refresh manually upon new releases; after 120 days from either release the card flags review.
 No credentials, workflow, scoring or paper-gold rule changes.
+
+### Treasury curve, macro calendar, market context and NQ scenario (context only)
+
+None of these cards produces a BUY/SELL/HOLD verdict or feeds the composite
+signal scores.
+
+- **Treasury curve** (`treasury_curve.js`, `data/treasury_yields.json`):
+  `fetch_treasury_yields.py` collects the official daily par yields for
+  3M/2Y/5Y/10Y directly from the U.S. Treasury. The card shows the 10Y−3M
+  and 10Y−2Y slopes in basis points and flags snapshots older than four
+  calendar days (America/New_York) as stale. Decision (2026-12-19): the
+  official snapshot stays context-only. The scored `us10y` input remains
+  the CNBC daily change, because the Treasury file retains dated levels,
+  not a change series — wiring levels into scoring would first need dated
+  history accumulation plus a backtest of the change definition.
+- **Macro calendar** (`macro_context.js`): a short, manually verified list
+  of upcoming BLS/Fed releases with source links, rendered in Asia/Tehran
+  time. To update it, replace the `events` array with verified future
+  releases in UTC ISO format before the last entry passes; the card says
+  so explicitly when the saved schedule is expired or within 14 days of
+  running out. Times are release times, not signal inputs.
+- **Market context** (`macro_context.js`): five-day percentage changes for
+  DXY, VIX, S&P 500 and WTI from the latest `market_history.json` snapshot,
+  with fetch time, stale (>96h) and incomplete-coverage labels. Display
+  only — the same series also feed the composite inputs through
+  `signal_engine.py`, but this card itself never scores anything.
+- **NQ scenario** (`nq_scenario.js`): a manual, client-side checklist for
+  one dated CME NQ contract. `assessNqScenario` validates the contract
+  code, 0.25-point level increments, non-conflicting
+  confirmation/invalidation levels, a completed quarter-hour candle less
+  than 30 minutes old (device timezone), complete and fresh market
+  context, and a known upcoming calendar event, then reports only whether
+  the entered close reached confirmation or invalidation. No quotes are
+  fetched, nothing is stored or sent, and it is not a trade signal or
+  order. Unit tests: `test_nq_scenario.js` (`node --test test_*.js`).

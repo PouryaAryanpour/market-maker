@@ -33,7 +33,8 @@
     item.append(link);
     return item;
   }));
-  if (!next.length) upcoming.append(line("No upcoming events in the saved schedule. Check BLS and the Fed for updated dates."));
+  if (!next.length) upcoming.append(line("Saved schedule expired — no upcoming events. Update macro_context.js with verified BLS and Fed dates."));
+  else if (Date.parse(next[0].at) - now < 14 * 86400000) upcoming.append(line("Schedule expiring soon — update macro_context.js with verified BLS and Fed dates."));
 
   return (async () => {
     try {

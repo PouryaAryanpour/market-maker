@@ -1,11 +1,12 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-21T21:37:37.442449+03:30",
-  "generated_at_display": "2026-12-21 21:37 Iran",
+  "generated_at": "2026-12-22T05:49:13.474005+03:30",
+  "generated_at_display": "2026-12-22 05:49 Iran",
   "asset_dollar": {
     "label": "Dollar / Tether",
-    "data_coverage": 0.845,
+    "data_coverage": 1.0,
     "inputs_used": [
+      "usdt_wedge",
       "us10y",
       "gold_trend",
       "dxy",
@@ -19,18 +20,17 @@
       "mesghal_trend"
     ],
     "inputs_total": 12,
-    "missing_or_stale": [
-      "usdt_wedge"
-    ],
-    "valid_until": null,
-    "score": null,
-    "verdict": "INSUFFICIENT_DATA",
-    "reason": "required input missing, unverified or stale: usdt_wedge"
+    "missing_or_stale": [],
+    "valid_until": "2026-12-22T16:23:27+00:00",
+    "score": 0.075,
+    "verdict": "HOLD",
+    "reason": "score +0.07"
   },
   "asset_gold": {
     "label": "Gold (ounce + 18k)",
-    "data_coverage": 0.946,
+    "data_coverage": 1.0,
     "inputs_used": [
+      "usdt_wedge",
       "us10y",
       "gold_trend",
       "dxy",
@@ -44,41 +44,39 @@
       "mesghal_trend"
     ],
     "inputs_total": 12,
-    "missing_or_stale": [
-      "usdt_wedge"
-    ],
-    "valid_until": "2026-12-22T15:37:37.442449+03:30",
-    "score": -0.159,
+    "missing_or_stale": [],
+    "valid_until": "2026-12-22T16:23:27+00:00",
+    "score": -0.11,
     "verdict": "HOLD",
-    "reason": "score -0.16"
+    "reason": "score -0.11"
   },
   "asset_coin": {
     "label": "Coin (Emami)",
-    "data_coverage": 0.736,
+    "data_coverage": 1.0,
     "inputs_used": [
       "coin_trend",
+      "coin_premium",
       "gold18_trend",
+      "usdt_wedge",
       "us10y",
       "gold_trend",
       "iran_escalation",
       "vix"
     ],
     "inputs_total": 8,
-    "missing_or_stale": [
-      "coin_premium",
-      "usdt_wedge"
-    ],
-    "valid_until": "2026-12-22T15:37:37.442449+03:30",
-    "score": -0.278,
+    "missing_or_stale": [],
+    "valid_until": "2026-12-22T16:23:27+00:00",
+    "score": -0.313,
     "verdict": "SELL",
-    "reason": "score -0.28"
+    "reason": "score -0.31"
   },
   "asset_meshgal": {
     "label": "Mesghal",
-    "data_coverage": 0.906,
+    "data_coverage": 1.0,
     "inputs_used": [
       "mesghal_trend",
       "coin_trend",
+      "usdt_wedge",
       "us10y",
       "gold_trend",
       "iran_escalation",
@@ -86,20 +84,19 @@
       "dxy"
     ],
     "inputs_total": 8,
-    "missing_or_stale": [
-      "usdt_wedge"
-    ],
-    "valid_until": "2026-12-22T15:37:37.442449+03:30",
-    "score": -0.182,
-    "verdict": "SELL",
-    "reason": "score -0.18"
+    "missing_or_stale": [],
+    "valid_until": "2026-12-22T16:23:27+00:00",
+    "score": -0.15,
+    "verdict": "HOLD",
+    "reason": "score -0.15"
   },
   "asset_gold18": {
     "label": "Gold 18k (per gram)",
-    "data_coverage": 0.909,
+    "data_coverage": 1.0,
     "inputs_used": [
       "gold18_trend",
       "coin_trend",
+      "usdt_wedge",
       "us10y",
       "gold_trend",
       "iran_escalation",
@@ -107,64 +104,60 @@
       "dxy"
     ],
     "inputs_total": 8,
-    "missing_or_stale": [
-      "usdt_wedge"
-    ],
-    "valid_until": "2026-12-22T15:37:37.442449+03:30",
-    "score": -0.202,
+    "missing_or_stale": [],
+    "valid_until": "2026-12-22T16:23:27+00:00",
+    "score": -0.168,
     "verdict": "SELL",
-    "reason": "score -0.20"
+    "reason": "score -0.17"
   },
   "raw": {
-    "usdt_toman": 289965.0,
+    "usdt_toman": 290191.0,
     "usd_free_toman": null,
     "usd_reported_clock_unverified": null,
     "usd_observed_at": null,
-    "usdt_observed_at": "2026-12-21T18:07:30+00:00",
-    "usd_usdt_alignment_verified": false,
-    "usdt_premium_pct": null,
-    "usdt_wedge_as_of": null,
-    "usdt_wedge_usdt_close": null,
-    "usdt_wedge_usd_close": null,
-    "gold_oz_usd": 3618.275,
-    "gold_20d_pct": -0.45,
-    "us10y": 5.016,
-    "dxy": 106.184,
-    "oil": 81.18,
-    "brent": 90.06,
-    "vix": 17.37,
-    "vix_20d_pct": -51.6,
-    "spx": 7341.24,
-    "btc": 44872.7,
-    "coin_emami_toman": 248920000.0,
-    "coin_emami_20d_pct": -5.974,
-    "coin_premium_pct": null,
-    "coin_premium_20d_ago_pct": null,
-    "coin_premium_as_of": null,
-    "coin_premium_reference_date": null,
-    "mesghal_toman": 107597000.0,
-    "mesghal_20d_pct": -3.713,
-    "mesghal_premium_pct": null,
-    "gold18_toman": 24838400.0,
-    "gold18_20d_pct": -3.719,
-    "gold18_premium_pct": null,
-    "coin_bahar_toman": 244970000.0,
-    "melt_gold18_toman": null,
-    "melt_coin_toman": null,
-    "melt_meshgal_toman": null,
+    "usdt_observed_at": "2026-12-21T19:58:25+00:00",
+    "usd_usdt_alignment_verified": true,
+    "usdt_premium_pct": 0.03,
+    "usdt_wedge_as_of": "2026-12-21",
+    "usdt_wedge_usdt_close": 290191.0,
+    "usdt_wedge_usd_close": 290090.0,
+    "gold_oz_usd": 3615.965,
+    "gold_20d_pct": 1.68,
+    "us10y": 5.02,
+    "dxy": 106.253,
+    "oil": 81.44,
+    "brent": 90.4,
+    "vix": 17,
+    "vix_20d_pct": -52.63,
+    "spx": 7349.16,
+    "btc": 45137.02,
+    "coin_emami_toman": 252230000.0,
+    "coin_emami_20d_pct": -6.217,
+    "coin_premium_pct": 1.31,
+    "coin_premium_20d_ago_pct": 5.76,
+    "coin_premium_as_of": "2026-12-21",
+    "coin_premium_reference_date": "2026-11-21",
+    "mesghal_toman": 109105000.0,
+    "mesghal_20d_pct": -5.166,
+    "mesghal_premium_pct": -1.22,
+    "gold18_toman": 25184700.0,
+    "gold18_20d_pct": -5.179,
+    "gold18_premium_pct": -1.24,
+    "coin_bahar_toman": 245400000.0,
+    "melt_gold18_toman": 25500448.0,
+    "melt_coin_toman": 248965979.0,
+    "melt_meshgal_toman": 110455703.0,
     "escalation_score": 1.0,
-    "headlines_scanned": 6
+    "headlines_scanned": 7
   },
   "headline_samples": [
-    "Netanyahu says Israel must strike Iran ‘with or without the US’",
+    "Iran war live: IRGC claims Kuwait attack; 3 Iranians killed in Iraq strike",
+    "Sirens sound as Kuwait comes under Iranian attack",
     "Tens of thousands of Hezbollah supporters stage mass protest in central Beirut",
-    "Hezbollah supporters protest in Beirut amid stand-off with Lebanese government",
-    "Thousands rally, one killed: Hezbollah protests in Lebanon raise alarm"
+    "Hezbollah supporters protest in Beirut amid stand-off with Lebanese government"
   ],
   "errors": [
     "TGJU returned no positive free-market dollar quote",
-    "Binance BTC observation unverified or stale; checking TradingView fallback",
-    "coin premium unavailable: not enough fresh aligned closes",
-    "daily USD/USDT wedge unavailable: no common dated closes within 96h"
+    "Binance BTC observation unverified or stale; checking TradingView fallback"
   ]
 }

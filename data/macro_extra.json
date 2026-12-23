@@ -1,17 +1,17 @@
 {
-  "fetched_at": "2026-12-23T00:39:47.648603+00:00",
-  "fetched_at_iran": "2026-12-23 04:09 Iran",
+  "fetched_at": "2026-12-23T15:57:08.916140+00:00",
+  "fetched_at_iran": "2026-12-23 19:27 Iran",
   "fear_greed": {
     "value": 10,
     "classification": "Extreme Fear",
     "source": "alternative.me",
-    "fetched_at": "2026-12-23T00:39:47.262529+00:00"
+    "fetched_at": "2026-12-23T15:57:08.518778+00:00"
   },
   "btc_dominance": {
-    "btc_dominance_pct": 53.91,
-    "total_market_cap_usd": 1770902737400.3923,
+    "btc_dominance_pct": 53.7,
+    "total_market_cap_usd": 1742267975377.1062,
     "source": "coingecko.global",
-    "fetched_at": "2026-12-23T00:39:47.327987+00:00"
+    "fetched_at": "2026-12-23T15:57:08.633606+00:00"
   },
   "etf_flow": null
 }

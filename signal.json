@@ -1,12 +1,11 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-23T04:09:48.814668+03:30",
-  "generated_at_display": "2026-12-23 04:09 Iran",
+  "generated_at": "2026-12-23T19:27:10.116893+03:30",
+  "generated_at_display": "2026-12-23 19:27 Iran",
   "asset_dollar": {
     "label": "Dollar / Tether",
-    "data_coverage": 1.0,
+    "data_coverage": 0.742,
     "inputs_used": [
-      "usdt_wedge",
       "us10y",
       "gold_trend",
       "dxy",
@@ -15,22 +14,23 @@
       "vix",
       "spx",
       "btc",
-      "iran_escalation",
+      "iran_escalation"
+    ],
+    "inputs_total": 12,
+    "missing_or_stale": [
+      "usdt_wedge",
       "coin_trend",
       "mesghal_trend"
     ],
-    "inputs_total": 12,
-    "missing_or_stale": [],
-    "valid_until": "2026-12-23T03:20:39+00:00",
-    "score": 0.09,
-    "verdict": "HOLD",
-    "reason": "score +0.09"
+    "valid_until": null,
+    "score": null,
+    "verdict": "INSUFFICIENT_DATA",
+    "reason": "required input missing, unverified or stale: usdt_wedge"
   },
   "asset_gold": {
     "label": "Gold (ounce + 18k)",
-    "data_coverage": 1.0,
+    "data_coverage": 0.806,
     "inputs_used": [
-      "usdt_wedge",
       "us10y",
       "gold_trend",
       "dxy",
@@ -39,24 +39,23 @@
       "vix",
       "spx",
       "btc",
-      "iran_escalation",
+      "iran_escalation"
+    ],
+    "inputs_total": 12,
+    "missing_or_stale": [
+      "usdt_wedge",
       "coin_trend",
       "mesghal_trend"
     ],
-    "inputs_total": 12,
-    "missing_or_stale": [],
-    "valid_until": "2026-12-23T03:20:39+00:00",
-    "score": -0.099,
+    "valid_until": "2026-12-24T04:24:02+00:00",
+    "score": -0.104,
     "verdict": "HOLD",
     "reason": "score -0.10"
   },
   "asset_coin": {
     "label": "Coin (Emami)",
-    "data_coverage": 0.824,
+    "data_coverage": 0.264,
     "inputs_used": [
-      "coin_trend",
-      "gold18_trend",
-      "usdt_wedge",
       "us10y",
       "gold_trend",
       "iran_escalation",
@@ -64,20 +63,20 @@
     ],
     "inputs_total": 8,
     "missing_or_stale": [
-      "coin_premium"
+      "coin_trend",
+      "coin_premium",
+      "gold18_trend",
+      "usdt_wedge"
     ],
-    "valid_until": "2026-12-23T03:20:39+00:00",
-    "score": -0.223,
-    "verdict": "SELL",
-    "reason": "score -0.22"
+    "valid_until": null,
+    "score": null,
+    "verdict": "INSUFFICIENT_DATA",
+    "reason": "required input missing, unverified or stale: coin_trend"
   },
   "asset_meshgal": {
     "label": "Mesghal",
-    "data_coverage": 1.0,
+    "data_coverage": 0.435,
     "inputs_used": [
-      "mesghal_trend",
-      "coin_trend",
-      "usdt_wedge",
       "us10y",
       "gold_trend",
       "iran_escalation",
@@ -85,19 +84,20 @@
       "dxy"
     ],
     "inputs_total": 8,
-    "missing_or_stale": [],
-    "valid_until": "2026-12-23T03:20:39+00:00",
-    "score": -0.142,
-    "verdict": "HOLD",
-    "reason": "score -0.14"
+    "missing_or_stale": [
+      "mesghal_trend",
+      "coin_trend",
+      "usdt_wedge"
+    ],
+    "valid_until": null,
+    "score": null,
+    "verdict": "INSUFFICIENT_DATA",
+    "reason": "required input missing, unverified or stale: mesghal_trend"
   },
   "asset_gold18": {
     "label": "Gold 18k (per gram)",
-    "data_coverage": 1.0,
+    "data_coverage": 0.443,
     "inputs_used": [
-      "gold18_trend",
-      "coin_trend",
-      "usdt_wedge",
       "us10y",
       "gold_trend",
       "iran_escalation",
@@ -105,60 +105,67 @@
       "dxy"
     ],
     "inputs_total": 8,
-    "missing_or_stale": [],
-    "valid_until": "2026-12-23T03:20:39+00:00",
-    "score": -0.16,
-    "verdict": "SELL",
-    "reason": "score -0.16"
+    "missing_or_stale": [
+      "gold18_trend",
+      "coin_trend",
+      "usdt_wedge"
+    ],
+    "valid_until": null,
+    "score": null,
+    "verdict": "INSUFFICIENT_DATA",
+    "reason": "required input missing, unverified or stale: gold18_trend"
   },
   "raw": {
-    "usdt_toman": 293324.0,
-    "usd_free_toman": 289000.0,
-    "usd_reported_clock_unverified": "16:03:59",
+    "usdt_toman": 291042.0,
+    "usd_free_toman": null,
+    "usd_reported_clock_unverified": null,
     "usd_observed_at": null,
-    "usdt_observed_at": "2026-12-22T20:01:44+00:00",
-    "usd_usdt_alignment_verified": true,
-    "usdt_premium_pct": 0.6,
-    "usdt_wedge_as_of": "2026-12-20",
-    "usdt_wedge_usdt_close": 289000.0,
-    "usdt_wedge_usd_close": 287290.0,
-    "gold_oz_usd": 3603.64,
-    "gold_20d_pct": 0.4,
+    "usdt_observed_at": "2026-12-23T15:57:08+00:00",
+    "usd_usdt_alignment_verified": false,
+    "usdt_premium_pct": null,
+    "usdt_wedge_as_of": null,
+    "usdt_wedge_usdt_close": null,
+    "usdt_wedge_usd_close": null,
+    "gold_oz_usd": 3581.98,
+    "gold_20d_pct": -0.21,
     "us10y": 5.024,
-    "dxy": 106.125,
-    "oil": 84.31,
-    "brent": 93.79,
-    "vix": 17.35,
-    "vix_20d_pct": -34.82,
-    "spx": 7318.07,
-    "btc": 47356.58,
-    "coin_emami_toman": 248920000.0,
-    "coin_emami_20d_pct": -5.974,
+    "dxy": 106.404,
+    "oil": 81.05,
+    "brent": 88.14,
+    "vix": 16.83,
+    "vix_20d_pct": -36.15,
+    "spx": 7329.6,
+    "btc": 46594.98,
+    "coin_emami_toman": null,
+    "coin_emami_20d_pct": null,
     "coin_premium_pct": null,
     "coin_premium_20d_ago_pct": null,
     "coin_premium_as_of": null,
     "coin_premium_reference_date": null,
-    "mesghal_toman": 107597000.0,
-    "mesghal_20d_pct": -3.713,
+    "mesghal_toman": null,
+    "mesghal_20d_pct": null,
     "mesghal_premium_pct": null,
-    "gold18_toman": 24838400.0,
-    "gold18_20d_pct": -3.719,
+    "gold18_toman": null,
+    "gold18_20d_pct": null,
     "gold18_premium_pct": null,
-    "coin_bahar_toman": 244970000.0,
+    "coin_bahar_toman": null,
     "melt_gold18_toman": null,
     "melt_coin_toman": null,
     "melt_meshgal_toman": null,
     "escalation_score": 1.0,
-    "headlines_scanned": 13
+    "headlines_scanned": 15
   },
   "headline_samples": [
-    "Iran war live: IRGC says four Iranians killed in Iraq attack, vows response",
     "Iran blames US for deadly drone strike in Iraq",
+    "Iran's detention of British couple arbitrary, UK Foreign Office says",
     "Houthis and Yemen government trade blame after strike kills 17",
     "'They want to traumatise a generation': Iranians tell of escalating torture and executions"
   ],
   "errors": [
+    "TGJU returned no positive free-market dollar quote",
+    "iran_gold.json missing — run fetch_iran_gold.py",
     "Binance BTC observation unverified or stale; checking TradingView fallback",
-    "coin premium unavailable: not enough fresh aligned closes"
+    "coin premium unavailable: not enough fresh aligned closes",
+    "daily USD/USDT wedge unavailable: no common dated closes within 96h"
   ]
 }

@@ -39,3 +39,14 @@ test('isolated last-good TGJU archive survives missing production source without
  const r=row(normalize(f,before),'gold18');assert.equal(r.receivedAt,original.fetched_at);assert.ok(r.returns.every(v=>Number.isFinite(v)));
  assert.equal(row(normalize(f,Date.parse('2026-12-29T12:00:00Z')),'gold18').status,'stale');
 });
+
+test('direct EIA daily spot series does not impersonate futures or an old FRED source',()=>{
+ const f=fixtures();const closes=[{date:'2026-12-22',close:86.64},{date:'2026-12-21',close:84.47},{date:'2026-12-15',close:77.73},{date:'2026-11-20',close:87.59}];
+ f.publicCloses={schema:'public_daily_closes_v1',series:{oil:{source:'EIA',symbol:'RWTC',date_basis:'America/New_York',fetched_at:'2026-12-23T09:00:00Z',closes}}};
+ const r=row(normalize(f,Date.parse('2026-12-23T10:00:00Z')),'oil');assert.equal(r.source,'EIA');assert.ok(r.returns.every(Number.isFinite));assert.equal(r.returnWindows[2].actualDays,32);
+ f.publicCloses.series.oil.symbol='NYMEX:CL1!';assert.equal(row(normalize(f,Date.parse('2026-12-23T10:00:00Z')),'oil').status,'missing');
+});
+test('index archive remains excluded until publication rights are verified',()=>{
+ const f=fixtures();f.globalCloses={source:'tradingview_completed_daily',date_basis:'UTC bar start date',series:{spx:{symbol:'SP:SPX',fetched_at:'2026-12-23T01:00:00Z',newest_bar_at:'2026-12-23T00:00:00Z',closes:[{date:'2026-12-22',close:110,bar_at:'2026-12-22T00:00:00Z'},{date:'2026-12-21',close:100,bar_at:'2026-12-21T00:00:00Z'}]}}};
+ const r=row(normalize(f,before),'spx');assert.ok(r.returns.every(v=>v===null));assert.equal(r.reason,'index_history_permission_unverified');
+});

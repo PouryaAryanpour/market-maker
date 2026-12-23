@@ -1,4 +1,4 @@
-"""Independent daily archives: Coinbase BTC/USD and EIA WTI spot via FRED.
+"""Independent daily archives: Coinbase BTC/USD and EIA WTI spot directly.
 Source-specific dates, no mixing with the existing signal model.
 """
 import csv
@@ -19,8 +19,8 @@ UTC = timezone.utc
 
 def fetch(url):
     with urlopen(Request(url, headers={'User-Agent':'Market-Maker-dashboard-preview/1.0'}), timeout=15) as result:
-        raw = result.read(131073)
-    if len(raw) > 131072:
+        raw = result.read(524289)
+    if len(raw) > 524288:
         raise ValueError('Response too large')
     return raw.decode('utf-8')
 
@@ -69,18 +69,40 @@ def fred(raw, before):
     return normalize(rows,before)
 
 
+EIA_URL='https://www.eia.gov/petroleum/prices/data/12_series/D/history/PET_PRI_SPT_S1_D/RWTC.json'
+
+def eia_json(raw,before):
+    obj=json.loads(raw)
+    series=obj.get('series') if isinstance(obj,dict) else None
+    if not isinstance(series,dict) or series.get('name')!='Daily Cushing, OK WTI Spot Price FOB (Dollars per Barrel)' or series.get('f')!='D':
+        raise ValueError('Wrong EIA series')
+    release=datetime.strptime(series['release_date'],'%m/%d/%Y').date()
+    if release>before:raise ValueError('Future EIA release')
+    data=series.get('data')
+    if not isinstance(data,list) or len(data)>20000:raise ValueError('Invalid EIA observations')
+    rows=[]
+    for row in data:
+        if not isinstance(row,list) or len(row)!=2:raise ValueError('Invalid EIA row')
+        day=datetime.strptime(row[0],'%Y%m%d').date()
+        if day<before-timedelta(days=140) or day>=before:continue
+        if row[1] is None:continue
+        if type(row[1]) not in (int,float):raise ValueError('Invalid EIA value')
+        rows.append((day,row[1]))
+    return normalize(rows,before)
+
+
 def collect(now, get=fetch):
     today=now.date(); start=today-timedelta(days=90)
     ny=now.astimezone(ZoneInfo('America/New_York')).date()
     urls={
         'btc':('Coinbase Exchange','BTC-USD','UTC', 'https://api.exchange.coinbase.com/products/BTC-USD/candles?'+urlencode({'granularity':86400,'start':start.isoformat()+'T00:00:00Z','end':today.isoformat()+'T00:00:00Z'}),lambda raw:coinbase(json.loads(raw),today)),
-        'oil':('EIA via FRED','DCOILWTICO','America/New_York','https://fred.stlouisfed.org/graph/fredgraph.csv?'+urlencode({'id':'DCOILWTICO','cosd':start.isoformat()}),lambda raw:fred(raw,ny)),
+        'oil':('EIA','RWTC','America/New_York',EIA_URL,lambda raw:eia_json(raw,ny)),
     }
     series,errors={},{}
     for key,(source,symbol,basis,url,parse) in urls.items():
         try:
             rows=parse(get(url))
-            series[key]={'source':source,'symbol':symbol,'date_basis':basis,'fetched_at':datetime.now(UTC).isoformat(),'closes':rows}
+            series[key]={'source':source,'symbol':symbol,'date_basis':basis,'source_url':url,'fetched_at':datetime.now(UTC).isoformat(),'closes':rows}
         except (OSError,ValueError,TypeError,KeyError,OverflowError) as exc:
             errors[key]=type(exc).__name__
     return series,errors

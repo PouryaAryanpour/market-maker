@@ -82,12 +82,12 @@
     return ASSETS.map(([label,key])=>{
       const source=key==='gold18'||key==='gold'?'TGJU':key==='usdt'?'Wallex':key==='equal'?null:key==='btc'?'Coinbase Exchange':key==='oil'?'EIA via FRED':'TradingView';
       const record={...base(source),key,label,returns:[null,null,null],returnWindows:[null,null,null],aboveMa20:null};
-      if(key==='equal')return {...record,status:'not_connected',reason:'identity_not_verified'};
+      if(key==='equal')return {...record,status:'not_connected',reason:'official_index_feed_unavailable'};
       if(['gold18','gold','silver'].includes(key)){
         const specs={gold18:['geram18','toman_per_gram_18k'],gold:['ons','usd_per_ounce'],silver:['silver','usd_per_ounce']};
         const saved=tgjuCloses?.series?.[key],spec=specs[key];
         if(tgjuCloses?.source==='tgju_archive_close'&&tgjuCloses.date_basis==='Asia/Tehran'&&saved?.symbol===spec[0]&&saved.unit===spec[1]){
-          const candidate=archived({...record,source:'TGJU'},saved.closes,saved.fetched_at,now,'Asia/Tehran',3);
+          const candidate=archived({...record,source:'TGJU',sourceMethod:saved.source_method??'archive_snapshot'},saved.closes,saved.fetched_at,now,'Asia/Tehran',3);
           const currentRows=domestic?.close_history?.[key==='gold18'?'gold18':'gold_oz'];
           const currentEnd=Array.isArray(currentRows)&&currentRows.length?currentRows.map(r=>r.date).sort().at(-1):null;
           if(key==='silver'||!currentEnd||candidate.observedDate>currentEnd)return candidate;
@@ -119,23 +119,25 @@
         return {...meta,reason:'trade_snapshot_not_close'};
       }
       if(key==='btc'||key==='oil'){
-        const item=publicCloses?.series?.[key], zone=key==='btc'?'UTC':'America/New_York',symbol=key==='btc'?'BTC-USD':'DCOILWTICO';
-        if(publicCloses?.schema!=='public_daily_closes_v1'||item?.source!==source||item?.symbol!==symbol||item?.date_basis!==zone)return record;
-        const result=archived(record,item.closes,item.fetched_at,now,zone,key==='btc'?0:3);
+        const item=publicCloses?.series?.[key], zone=key==='btc'?'UTC':'America/New_York';
+        const validSource=key==='btc'?item?.source==='Coinbase Exchange'&&item?.symbol==='BTC-USD':
+          (item?.source==='EIA'&&item?.symbol==='RWTC')||(item?.source==='EIA via FRED'&&item?.symbol==='DCOILWTICO');
+        if(publicCloses?.schema!=='public_daily_closes_v1'||!validSource||item?.date_basis!==zone)return record;
+        const result=archived({...record,source:item.source,sourceMethod:item.source==='EIA'?'official_daily_json':null},item.closes,item.fetched_at,now,zone,key==='btc'?0:3);
         if(key==='btc'&&result.status==='dated'&&dayNumber(zoneDate(now,zone))-dayNumber(result.observedDate)>1)return {...result,status:'stale',reason:'missing_yesterday_close',returns:[null,null,null],returnWindows:[null,null,null],aboveMa20:null};
         return result;
       }
       const series=globalCloses?.series?.[key];
-      if(globalCloses?.source==='tradingview_completed_daily'&&globalCloses.date_basis==='UTC bar start date'&&series?.symbol===tvSymbols[key]){
+      if(key==='silver'&&globalCloses?.source==='tradingview_completed_daily'&&globalCloses.date_basis==='UTC bar start date'&&series?.symbol===tvSymbols[key]){
         const newest=timestamp(series.newest_bar_at), fetched=timestamp(series.fetched_at);
         if(newest===null||fetched===null||newest>fetched||!Array.isArray(series.closes)||series.closes.some(r=>timestamp(r.bar_at)===null||timestamp(r.bar_at)>=newest||r.bar_at.slice(0,10)!==r.date))return {...record,status:'unverified',reason:'invalid_bar_history'};
         return archived(record,series.closes,series.fetched_at,now,'UTC',3);
       }
-      if(key==='nq')return {...record,status:'not_connected',reason:'completed_history_missing'};
+      if(key==='nq')return {...record,status:'not_connected',reason:'index_history_permission_unverified'};
       const item=global?.series?.[key]; if(!object(item))return record;
       const meta=assessTime(record,item.bar_at,global.fetched_at,now,POLICY.dailyHours,'daily_bar_timestamp');
       if(!positive(item.last)||global.source!=='tradingview'||item.symbol!==tvSymbols[key])return {...meta,status:'unverified',reason:'invalid_market_record'};
-      return {...meta,reason:'completed_history_missing'};
+      return {...meta,reason:key==='spx'?'index_history_permission_unverified':'completed_history_missing'};
     });
   }
   function treasuryData(data,now) {const record={...base('US Treasury'),yields:null};if(!object(data))return record;const meta=assessDate(record,data.as_of,data.fetched_at,now,'America/New_York',POLICY.dailyDays);const yields=['3m','2y','5y','10y'].map(k=>data.yields?.[k]);if(data.source!=='us_treasury_par_yield_curve'||!yields.every(finite))return {...meta,status:'unverified',reason:'invalid_curve'};return meta.status==='dated'?{...meta,yields}:meta;}

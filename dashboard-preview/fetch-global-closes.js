@@ -3,7 +3,8 @@
 'use strict';
 const fs=require('node:fs');
 const path=require('node:path');
-const SYMBOLS=Object.freeze({gold:'OANDA:XAUUSD',silver:'OANDA:XAGUSD',oil:'TVC:USOIL',spx:'SP:SPX',btc:'BINANCE:BTCUSDT',nq:'NASDAQ:NDX'});
+// Only the silver fallback is still relevant; do not capture unverified US index archives.
+const SYMBOLS=Object.freeze({silver:'OANDA:XAGUSD'});
 const OUT=path.join(__dirname,'global-closes.json');
 function completedBars(periods,receivedAt) {
   const received=Date.parse(receivedAt);

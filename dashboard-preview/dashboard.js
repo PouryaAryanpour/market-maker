@@ -4,14 +4,14 @@
   const valid = value => typeof value === 'number' && Number.isFinite(value);
   const fmt = value => valid(value) ? `${value > 0 ? '+' : ''}${value.toFixed(2)}%` : '—';
   const page = document;
-  const reasonLabel={completed_history_missing:'تاریخچهٔ پایانی در دسترس نیست',trade_snapshot_not_close:'ثبت معامله، نه قیمت پایانی',missing_yesterday_close:'پایان روز قبل موجود نیست',identity_not_verified:'شناسهٔ شاخص تأیید نشده',daily_age_limit:'داده قدیمی است',conflicting_history:'داده‌های متناقض',incomplete_or_mismatched_history:'تاریخچه ناقص یا ناسازگار'};
+  const reasonLabel={completed_history_missing:'تاریخچهٔ پایانی در دسترس نیست',trade_snapshot_not_close:'ثبت معامله، نه قیمت پایانی',missing_yesterday_close:'پایان روز قبل موجود نیست',identity_not_verified:'شناسهٔ شاخص تأیید نشده',official_index_feed_unavailable:'تاریخچهٔ رسمی هم‌وزن در دسترس نیست',index_history_permission_unverified:'تاریخچه یا اجازهٔ انتشار شاخص تأیید نشده',daily_age_limit:'داده قدیمی است',conflicting_history:'داده‌های متناقض',incomplete_or_mismatched_history:'تاریخچه ناقص یا ناسازگار'};
   const stateLabel = { dated:'ثبت تاریخ‌دار',stale:'قدیمی',unverified:'تأییدنشده',missing:'داده موجود نیست',not_connected:'هنوز متصل نیست' };
   const dateText = value => value ? new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',dateStyle:'short',timeStyle:'short'}).format(new Date(value)) : '—';
   function cell(tr, value, cls, isHeader=false) { const td=page.createElement(isHeader?'th':'td'); if(isHeader)td.scope='row'; td.textContent=value; if(cls)td.className=cls; tr.append(td); return td; }
   async function get(url) { try { const r = await fetch(url,{cache:'no-store'}); if(!r.ok) return null; return await r.json(); } catch { return null; } }
   function recordMeta(rec) {
     const precision = rec.precision==='daily_bar_timestamp'?'زمان کندل (نه زمان بسته‌شدن قطعی)':rec.precision==='trade_timestamp'?'آخرین معامله در ثبت منبع':rec.precision==='release_date'?'تاریخ انتشار':'تاریخ منبع، بدون ساعت دقیق';
-    return `منبع: ${rec.source??'—'} | ${precision}: ${rec.observedAt??rec.observedDate??'—'} | زمان دریافت: ${rec.receivedAt??'—'}${rec.reason?' | '+(reasonLabel[rec.reason]??'داده کافی نیست'):''}`;
+    return `منبع: ${rec.source??'—'} | ${precision}: ${rec.observedAt??rec.observedDate??'—'} | زمان دریافت: ${rec.receivedAt??'—'}${rec.sourceMethod?' | روش: '+rec.sourceMethod:''}${rec.reason?' | '+(reasonLabel[rec.reason]??'داده کافی نیست'):''}`;
   }
   function marketMap(markets) {
     const map=$('markets'); map.replaceChildren();
@@ -52,8 +52,9 @@
     const sig=data.signal; $('snapshot').textContent='زمان تولید ثبت مدل: '+dateText(sig.generatedAt);
     $('signal-expiry').textContent='زودترین انقضای ثبت مدل: '+dateText(sig.earliestExpiry);
     $('signal-status').textContent=sig.status==='checked'?`${sig.validCount} معتبر زمانی از ۵ · ${sig.expiredCount} منقضی · ${sig.unavailableCount} ناکافی`:'ثبت مدل تأیید نشده';
-    const counts=data.markets.reduce((a,r)=>(a[r.status]=(a[r.status]??0)+1,a),{});
-    $('brief-text').textContent=`نقشه بازار: ${counts.dated??0} ثبت تاریخ‌دار، ${counts.stale??0} قدیمی، ${(counts.unverified??0)+(counts.missing??0)+(counts.not_connected??0)} ناکافی یا متصل‌نشده. گزارش تحلیلی هنوز فعال نیست.`;
+    const complete=data.markets.filter(r=>r.status==='dated'&&r.returns.every(valid)).length;
+    const partial=data.markets.filter(r=>r.status==='dated'&&r.returns.some(valid)&&!r.returns.every(valid)).length;
+    $('brief-text').textContent=`نقشه بازار: ${complete} از ${data.markets.length} بازار با بازده کامل، ${partial} ناقص، ${data.markets.length-complete-partial} بدون بازده معتبر. گزارش تحلیلی هنوز فعال نیست.`;
   }
   Promise.all([get('../market_history.json'),get('../iran_gold.json'),get('../data/usdt_daily.json'),get('../data/treasury_yields.json'),get('../data/credit_stress.json'),get('../signal.json'),get('wallex-closes.json'),get('public-closes.json'),get('global-closes.json'),get('tgju-closes.json')]).then(([global,domestic,tether,treasury,credit,signal,wallexCloses,publicCloses,globalCloses,tgjuCloses])=>{
     input={global,domestic,tether,treasury,credit,signal,wallexCloses,publicCloses,globalCloses,tgjuCloses};render();

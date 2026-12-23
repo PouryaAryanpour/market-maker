@@ -3,37 +3,33 @@
   const $ = id => document.getElementById(id);
   const valid = value => typeof value === 'number' && Number.isFinite(value);
   const fmt = value => valid(value) ? `${value > 0 ? '+' : ''}${value.toFixed(2)}%` : '—';
-  const rows = [ ['USDT/IRT','usdt'],['طلای ایران','gold18'],['شاخص هم‌وزن','equal'],['نقره جهانی','silver'],['XAUUSD','gold'],['WTI','oil'],['S&P 500','spx'],['NASDAQ','nq'],['BTCUSD','btc'] ];
   const page = document;
+  const stateLabel = { dated:'ثبت تاریخ‌دار',stale:'قدیمی',unverified:'تأییدنشده',missing:'داده موجود نیست',not_connected:'هنوز متصل نیست' };
+  const dateText = value => value ? new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',dateStyle:'short',timeStyle:'short'}).format(new Date(value)) : '—';
   function cell(tr, value, cls, isHeader=false) { const td=page.createElement(isHeader?'th':'td'); if(isHeader)td.scope='row'; td.textContent=value; if(cls)td.className=cls; tr.append(td); return td; }
-  function dated(s) {const date = s?.last_date ?? s?.bar_at ?? null; return typeof date==='string' && /^\d{4}-\d{2}-\d{2}/.test(date) ? date.slice(0,10) : null; }
-  function safeSnapshot(doc, key) { const obj=doc?.[key]; return obj && typeof obj === 'object' ? obj : {}; }
   async function get(url) { try { const r = await fetch(url,{cache:'no-store'}); if(!r.ok) return null; return await r.json(); } catch { return null; } }
-  function marketMap(global, domestic, tether) {
-    const series=safeSnapshot(global,'series'), instruments=safeSnapshot(domestic,'instruments');
-    const observations=safeSnapshot(tether,'observations');
-    const last=Object.keys(observations).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&valid(observations[k]?.price)&&typeof observations[k]?.observed_at==='string').sort().at(-1);
+  function recordMeta(rec) {
+    const precision = rec.precision==='daily_bar_timestamp'?'زمان کندل (نه زمان بسته‌شدن قطعی)':rec.precision==='trade_timestamp'?'آخرین معامله در ثبت منبع':rec.precision==='release_date'?'تاریخ انتشار':'تاریخ منبع، بدون ساعت دقیق';
+    return `منبع: ${rec.source??'—'} | ${precision}: ${rec.observedAt??rec.observedDate??'—'} | زمان دریافت: ${rec.receivedAt??'—'}`;
+  }
+  function marketMap(markets) {
     const map=$('markets'); map.replaceChildren();
-    for (const [label,key] of rows) {
-      const tr=page.createElement('tr'); cell(tr,label,'row-label',true);
-      const item=key==='gold18' ? instruments.gold18 : series[key];
-      const date=key==='usdt' ? last : dated(item);
-      cell(tr,date??'—',date?'date':'missing');
-      for(const field of ['chg_5d_pct','chg_20d_pct','chg_60d_pct']) {
-        const v=date&&valid(item?.[field])?item[field]:null;
-        cell(tr,fmt(v),`num ${v===null?'missing':v>0?'pos':v<0?'neg':''}`);
-      }
-      const trend=date&&typeof item?.above_ma20==='boolean' ? item.above_ma20 : null;
-      cell(tr,trend===null?'—':trend?'بالاتر':'پایین‌تر',trend===null?'missing':''); map.append(tr);
+    for (const rec of markets) {
+      const tr=page.createElement('tr'); cell(tr,rec.label,'row-label',true);
+      const observation=rec.observedDate??'—'; const meta=cell(tr,'','market-meta'); meta.setAttribute('title',recordMeta(rec));meta.setAttribute('aria-label',recordMeta(rec)+' | '+stateLabel[rec.status]);
+      const d=page.createElement('span');d.className='date';d.textContent=observation;meta.append(d);
+      const badge=page.createElement('span');badge.className=`freshness ${rec.status}`;badge.textContent=stateLabel[rec.status];meta.append(badge);
+      for(const v of rec.returns) cell(tr,fmt(v),`num ${v===null?'missing':v>0?'pos':v<0?'neg':''}`);
+      const trend=rec.aboveMa20;cell(tr,trend===null?'—':trend?'بالاتر':'پایین‌تر',trend===null?'missing':'');map.append(tr);
     }
   }
   function svgEl(tag,attrs={},text) { const el=page.createElementNS('http://www.w3.org/2000/svg',tag); for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v); if(text!==undefined)el.textContent=text; return el; }
   function drawCurve(data) {
     const curve=$('curve'); curve.replaceChildren();
-    const maturities=['3m','2y','5y','10y'];const ys=maturities.map(k=>data?.yields?.[k]);
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(data?.as_of??'')||!ys.every(valid)) {curve.append(svgEl('text',{x:180,y:100,fill:'#a0aab9','text-anchor':'middle'},'داده معتبر موجود نیست'));return;}
-    $('treasury-date').textContent='تاریخ مشاهده: '+data.as_of;
-    curve.setAttribute('aria-label',`Treasury ${data.as_of}: ${maturities.map((k,i)=>k+' '+ys[i]+'%').join(', ')}`);
+    const maturities=['3m','2y','5y','10y'];const ys=data.yields;
+    $('treasury-date').textContent=`تاریخ: ${data.observedDate??'—'} · ${stateLabel[data.status]}`; $('treasury-date').setAttribute('title',recordMeta(data)); $('slope').textContent='10Y − 3M: —';
+    if(data.status!=='dated'||!ys) {curve.setAttribute('aria-label','منحنی بازده اوراق؛ داده معتبر موجود نیست');curve.append(svgEl('text',{x:180,y:100,fill:'#a0aab9','text-anchor':'middle'},'داده معتبر موجود نیست'));return;}
+    curve.setAttribute('aria-label',`Treasury ${data.observedDate}: ${maturities.map((k,i)=>k+' '+ys[i]+'%').join(', ')}`);
     const lo=Math.floor(Math.min(...ys)*4)/4-.25, hi=Math.ceil(Math.max(...ys)*4)/4+.25;
     const x=i=>54+i*91, y=v=>158-(v-lo)/(hi-lo)*130;
     for(let i=0;i<5;i++){const v=lo+(hi-lo)*i/4;const yy=y(v);curve.append(svgEl('line',{x1:42,y1:yy,x2:342,y2:yy,stroke:'#2b3542'}));curve.append(svgEl('text',{x:36,y:yy+4,'text-anchor':'end',fill:'#a0aab9','font-size':11,direction:'ltr'},v.toFixed(2)+'%'));}
@@ -43,12 +39,23 @@
   }
   function rotationPlaceholder(){for(const asset of ['طلا','نفت','سهام آمریکا','سهام ایران','کریپتو']) {const tr=page.createElement('tr');cell(tr,asset);for(let i=0;i<3;i++)cell(tr,'—','num missing');$('rotation').append(tr);}}
   rotationPlaceholder();
+  let input=null,lastSignature=null;
+  function render() {
+    if(!input)return;
+    const data=MarketDashboardData.normalize(input);
+    if(typeof setTimeout==='function') { const next=data.signal.nextExpiry?Date.parse(data.signal.nextExpiry)-Date.now():60000; setTimeout(render,Math.max(1,Math.min(next,60000))); }
+    const signature=JSON.stringify([data.markets,data.treasury,data.credit,data.signal]);if(signature===lastSignature)return;lastSignature=signature;
+    marketMap(data.markets);drawCurve(data.treasury);
+    const c=data.credit; $('credit').textContent=c.value!==null?`دیرکرد ۹۰+ روز، جریان سالانه‌شده: ${c.value.toFixed(2)}% (${c.period})`:`${stateLabel[c.status]}${c.period?' · '+c.period:''}`;
+    $('credit').setAttribute('title',`انتشار: ${c.observedDate??'—'} | بررسی: ${c.verifiedOn??'—'}`);
+    const sig=data.signal; $('snapshot').textContent='زمان تولید ثبت مدل: '+dateText(sig.generatedAt);
+    $('signal-expiry').textContent='زودترین انقضای ثبت مدل: '+dateText(sig.earliestExpiry);
+    $('signal-status').textContent=sig.status==='checked'?`${sig.validCount} معتبر زمانی از ۵ · ${sig.expiredCount} منقضی · ${sig.unavailableCount} ناکافی`:'ثبت مدل تأیید نشده';
+    const counts=data.markets.reduce((a,r)=>(a[r.status]=(a[r.status]??0)+1,a),{});
+    $('brief-text').textContent=`نقشه بازار: ${counts.dated??0} ثبت تاریخ‌دار، ${counts.stale??0} قدیمی، ${(counts.unverified??0)+(counts.missing??0)+(counts.not_connected??0)} ناکافی یا متصل‌نشده. گزارش تحلیلی هنوز فعال نیست.`;
+  }
   Promise.all([get('../market_history.json'),get('../iran_gold.json'),get('../data/usdt_daily.json'),get('../data/treasury_yields.json'),get('../data/credit_stress.json'),get('../signal.json')]).then(([global,domestic,tether,treasury,credit,signal])=>{
-    marketMap(global,domestic,tether);drawCurve(treasury);
-    const c=credit?.metrics?.card_delinquency_flow;
-    if(valid(c?.value_pct)&&typeof c.period==='string')$('credit').textContent=`دیرکرد ۹۰+ روز، جریان سالانه‌شده: ${c.value_pct.toFixed(2)}% (${c.period})`;
-    if(typeof signal?.generated_at==='string'&&Number.isFinite(Date.parse(signal.generated_at))) $('snapshot').textContent='ثبت مدل: '+new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',dateStyle:'short',timeStyle:'short'}).format(new Date(signal.generated_at));
-    else $('snapshot').textContent='زمان ثبت مدل نامشخص';
-    if(!global&&!domestic&&!tether&&!treasury&&!credit&&!signal) $('brief-text').textContent='داده‌های ذخیره‌شده در دسترس نیستند؛ نقشه بازار و اقتصاد کلان خالی باقی می‌مانند.';
+    input={global,domestic,tether,treasury,credit,signal};render();
+    // render schedules the next local freshness check without a network request.
   });
 })();

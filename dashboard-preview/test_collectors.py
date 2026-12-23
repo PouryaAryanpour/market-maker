@@ -29,24 +29,29 @@ class Collectors(unittest.TestCase):
         self.assertEqual(captured,['2026-12-22','2026-12-21','2026-12-15','2026-11-22'])
         self.assertEqual(len(out['closes']),3)
         self.assertEqual(out['errors'][0]['date'],'2026-12-21')
-    def test_coinbase_daily_close_excludes_current_day(self):
-        before=date(2026,12,23);t=int(datetime(2026,12,22,tzinfo=timezone.utc).timestamp())
-        bars=[[t,10,120,100,110,1],[t+86400,10,120,100,999,1]]
-        self.assertEqual(public.coinbase(bars,before),[{'date':'2026-12-22','close':110}])
-        with self.assertRaises(ValueError): public.coinbase([[t+1,10,12,11,11]],before)
-        with self.assertRaises(ValueError): public.coinbase(bars+[[t,10,120,100,101,1]],before)
+    def test_reference_daily_price_excludes_current_day(self):
+        before=date(2026,12,23)
+        def row(day,p):return {'asset':'btc','time':day+'T00:00:00.000000000Z','PriceUSD':p}
+        rows=[row('2026-12-22','110'),row('2026-12-23','999')]
+        self.assertEqual(public.coinmetrics({'data':rows},before),[{'date':'2026-12-22','close':110.0}])
+        with self.assertRaises(ValueError):public.coinmetrics({'data':[dict(rows[0],asset='eth')]},before)
+        with self.assertRaises(ValueError):public.coinmetrics({'data':rows+[row('2026-12-22','101')]},before)
+        with self.assertRaises(ValueError):public.coinmetrics({'data':rows,'next_page_url':'next'},before)
     def test_fred_missing_not_zero(self):
         raw='observation_date,DCOILWTICO\n2026-12-20,.\n2026-12-21,80.5\n2026-12-22,\n2026-12-23,81\n'
         self.assertEqual(public.fred(raw,date(2026,12,23)),[{'date':'2026-12-21','close':80.5}])
         with self.assertRaises(ValueError):public.fred('DATE,WRONG\n2026-12-22,80\n',date(2026,12,23))
-    def test_source_error_does_not_block_coinbase(self):
+    def test_source_error_does_not_block_reference_research_and_default_excludes_btc(self):
+        calls=[]
         def get(url):
+            calls.append(url)
             if 'eia.gov' in url:raise OSError('blocked')
-            return '[[1797897600,1,200,100,110,2]]' # Dec 22 UTC
-        rows,errors=public.collect(datetime(2026,12,23,1,tzinfo=timezone.utc),get)
-        self.assertIn('oil',errors)
-        self.assertIn('btc',rows)
-
+            return '{"data":[{"asset":"btc","time":"2026-12-22T00:00:00Z","PriceUSD":"110"}]}'
+        result,errors=public.collect(datetime(2026,12,23,1,tzinfo=timezone.utc),get)
+        self.assertNotIn('btc',result);self.assertEqual(len(calls),1)
+        result,errors=public.collect(datetime(2026,12,23,1,tzinfo=timezone.utc),get,noncommercial=True)
+        self.assertIn('oil',errors);self.assertEqual(result['btc']['license'],'CC-BY-NC-4.0')
+        self.assertTrue(all('coinbase' not in u for u in calls))
     def test_eia_direct_exact_series_and_dates(self):
         obj={'series':{'name':'Daily Cushing, OK WTI Spot Price FOB (Dollars per Barrel)','f':'D','release_date':'12/23/2026','data':[['20261222',86.64],['20261221',84.47],['20261223',999],['20261220',None],['20200420',-36.98]]}}
         self.assertEqual(public.eia_json(__import__('json').dumps(obj),date(2026,12,23)),[{'date':'2026-12-21','close':84.47},{'date':'2026-12-22','close':86.64}])

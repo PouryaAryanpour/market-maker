@@ -61,7 +61,7 @@
     if(!s||s.days!==n||s.total!==knownKeys.length||!Array.isArray(s.rows)||s.rows.length!==knownKeys.length||!Array.isArray(s.groups)||s.groups.length!==2)return false;
     const keys=new Set();
     for(const r of s.rows){
-      if(!r||!knownKeys.includes(r.key)||keys.has(r.key)||!text(r.label)||!(r.source===null||text(r.source))||!(r.observedDate===null||day(r.observedDate)!==null)||!statuses.includes(r.status))return false;
+      if(!r||r.source==='Coinbase Exchange'||!knownKeys.includes(r.key)||keys.has(r.key)||!text(r.label)||!(r.source===null||text(r.source))||!(r.observedDate===null||day(r.observedDate)!==null)||!statuses.includes(r.status))return false;
       keys.add(r.key);
       if(r.status==='available'){if(!finite(r.value)||day(r.baseDate)===null||day(r.endDate)===null||day(r.endDate)-day(r.baseDate)!==n||r.endDate!==r.observedDate)return false;}
       else if(r.value!==null||r.baseDate!==null||r.endDate!==null)return false;

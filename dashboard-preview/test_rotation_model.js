@@ -9,7 +9,7 @@ const input=()=>structuredClone({...fixture,...observations});
 const at=Date.parse('2026-12-23T20:29:59Z');
 const group=(r,id)=>r.groups.find(g=>g.id===id);
 const evaluate=(f=input(),now=at)=>{const data=model.normalize(f,now),r=rotation(data.markets);return {data,r,d:decision(r,data.signal)}};
-test('real stage-4 sample: two explicitly named quote-currency baskets, no all-market ranking',()=>{
+test('stage-4 endpoints with synthetic BTC reference: two explicitly named quote-currency baskets, no all-market ranking',()=>{
  const {r,d}=evaluate();assert.equal(r.kind,'relative_price_strength');assert.equal(r.flowEvidence,'unavailable');assert.equal(r.sameCloseTime,false);
  assert.deepEqual(group(r,'irt').keys,['usdt','gold18']);assert.deepEqual(group(r,'usd').keys,['silver','gold','oil','btc']);
  assert.deepEqual(r.excluded,['equal','spx','nq']);assert.equal(r.groups.length,2);

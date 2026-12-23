@@ -23,11 +23,11 @@ test('Wallex exact daily endpoints: not the latest-trade snapshots; no stale-yes
  const r=row(normalize(f,before),'usdt');assert.ok(r.returns.every(v=>Math.abs(v-10)<1e-8));assert.equal(r.aboveMa20,null);
  assert.equal(row(normalize(f,before+86400000),'usdt').status,'stale');f.wallexCloses.closes.push({date:'2026-12-23',close:110});assert.equal(row(normalize(f,before),'usdt').status,'unverified');
 });
-test('Coinbase uses BTC-USD, not BTCUSDT or partial bar; stale FRED WTI not displayed',()=>{
+test('Coin Metrics NC reference is explicit; Coinbase and wrong quote are rejected',()=>{
  const f=fixtures();const closes=[{date:'2026-12-22',close:110},{date:'2026-12-21',close:100},{date:'2026-12-15',close:100},{date:'2026-11-22',close:100}];
- f.publicCloses={schema:'public_daily_closes_v1',series:{btc:{source:'Coinbase Exchange',symbol:'BTC-USD',date_basis:'UTC',fetched_at:'2026-12-23T01:00:00Z',closes},oil:{source:'EIA via FRED',symbol:'DCOILWTICO',date_basis:'America/New_York',fetched_at:'2026-12-23T01:00:00Z',closes:[{date:'2026-12-15',close:80}]}}};
+ f.publicCloses={schema:'public_daily_closes_v1',series:{btc:{source:'Coin Metrics Community',symbol:'btc:PriceUSD',license:'CC-BY-NC-4.0',date_basis:'UTC',fetched_at:'2026-12-23T01:00:00Z',closes},oil:{source:'EIA via FRED',symbol:'DCOILWTICO',date_basis:'America/New_York',fetched_at:'2026-12-23T01:00:00Z',closes:[{date:'2026-12-15',close:80}]}}};
  assert.ok(row(normalize(f,before),'btc').returns.every(v=>Math.abs(v-10)<1e-8));assert.equal(row(normalize(f,before),'oil').status,'stale');
- f.publicCloses.series.btc.symbol='BTC-USDT';assert.equal(row(normalize(f,before),'btc').status,'missing');
+ f.publicCloses.series.btc.symbol='BTC-USDT';assert.equal(row(normalize(f,before),'btc').status,'not_connected');f.publicCloses.series.btc={source:'Coinbase Exchange',symbol:'BTC-USD',date_basis:'UTC',fetched_at:'2026-12-23T01:00:00Z',closes};assert.equal(row(normalize(f,before),'btc').reason,'provider_rights_unverified');
 });
 test('TradingView discards in-progress newest bar, prevents duplicate dates and invalid close',()=>{
  const {completedBars}=require('./fetch-global-closes');const t=Date.parse('2026-12-20T00:00:00Z')/1000;const periods=[{time:t+172800,close:999},{time:t+86400,close:102},{time:t,close:100}];const r=completedBars(periods,'2026-12-22T01:00:00Z');assert.equal(r.closes.length,2);assert.equal(r.closes.at(-1).close,102);assert.throws(()=>completedBars([...periods,{time:t,close:103}],'2026-12-22T01:00:00Z'));assert.throws(()=>completedBars([...periods,{time:t+3600,close:100}],'2026-12-22T01:00:00Z'));

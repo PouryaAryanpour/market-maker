@@ -7,7 +7,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function() {
   const HOUR = 3600000, DAY = 24 * HOUR;
   const POLICY = Object.freeze({ dailyHours:96, dailyDays:4, walletHours:36, creditReviewDays:120 });
-  const ASSETS = [ ['USDT/IRT','usdt'],['طلای ایران','gold18'],['شاخص هم‌وزن','equal'],['نقره جهانی','silver'],['XAUUSD','gold'],['WTI spot','oil'],['S&P 500','spx'],['NASDAQ-100','nq'],['BTC/USD','btc'] ];
+  const ASSETS = [ ['USDT/IRT','usdt'],['طلای ایران','gold18'],['شاخص هم‌وزن','equal'],['نقره جهانی','silver'],['XAUUSD','gold'],['WTI spot','oil'],['S&P 500','spx'],['NASDAQ-100','nq'],['BTC/USD ref.','btc'] ];
   const SIGNAL_KEYS = ['asset_dollar','asset_gold','asset_coin','asset_meshgal','asset_gold18'];
   const finite = value => typeof value === 'number' && Number.isFinite(value);
   const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -80,7 +80,7 @@
     const {global, domestic, tether, wallexCloses, publicCloses, globalCloses, tgjuCloses}=input;
     const tvSymbols={silver:'OANDA:XAGUSD',spx:'SP:SPX',nq:'NASDAQ:NDX'};
     return ASSETS.map(([label,key])=>{
-      const source=key==='gold18'||key==='gold'?'TGJU':key==='usdt'?'Wallex':key==='equal'?null:key==='btc'?'Coinbase Exchange':key==='oil'?'EIA via FRED':'TradingView';
+      const source=key==='gold18'||key==='gold'?'TGJU':key==='usdt'?'Wallex':key==='equal'?null:key==='btc'?'Coin Metrics Community':key==='oil'?'EIA via FRED':'TradingView';
       const record={...base(source),key,label,returns:[null,null,null],returnWindows:[null,null,null],aboveMa20:null};
       if(key==='equal')return {...record,status:'not_connected',reason:'official_index_feed_unavailable'};
       if(['gold18','gold','silver'].includes(key)){
@@ -120,9 +120,9 @@
       }
       if(key==='btc'||key==='oil'){
         const item=publicCloses?.series?.[key], zone=key==='btc'?'UTC':'America/New_York';
-        const validSource=key==='btc'?item?.source==='Coinbase Exchange'&&item?.symbol==='BTC-USD':
+        const validSource=key==='btc'?item?.source==='Coin Metrics Community'&&item?.symbol==='btc:PriceUSD'&&item?.license==='CC-BY-NC-4.0':
           (item?.source==='EIA'&&item?.symbol==='RWTC')||(item?.source==='EIA via FRED'&&item?.symbol==='DCOILWTICO');
-        if(publicCloses?.schema!=='public_daily_closes_v1'||!validSource||item?.date_basis!==zone)return record;
+        if(publicCloses?.schema!=='public_daily_closes_v1'||!validSource||item?.date_basis!==zone)return key==='btc'?{...record,status:'not_connected',reason:'provider_rights_unverified'}:record;
         const result=archived({...record,source:item.source,sourceMethod:item.source==='EIA'?'official_daily_json':null},item.closes,item.fetched_at,now,zone,key==='btc'?0:3);
         if(key==='btc'&&result.status==='dated'&&dayNumber(zoneDate(now,zone))-dayNumber(result.observedDate)>1)return {...result,status:'stale',reason:'missing_yesterday_close',returns:[null,null,null],returnWindows:[null,null,null],aboveMa20:null};
         return result;

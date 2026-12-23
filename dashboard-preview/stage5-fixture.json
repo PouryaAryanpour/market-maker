@@ -30,37 +30,31 @@
     "schema": "public_daily_closes_v1",
     "series": {
       "btc": {
-        "source": "Coinbase Exchange",
-        "symbol": "BTC-USD",
+        "source": "Coin Metrics Community",
+        "symbol": "btc:PriceUSD",
         "date_basis": "UTC",
-        "source_url": "https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400&start=2026-09-24T00%3A00%3A00Z&end=2026-12-23T00%3A00%3A00Z",
+        "license": "CC-BY-NC-4.0",
+        "source_url": "https://github.com/coinmetrics/data/blob/master/LICENSE",
         "fetched_at": "2026-12-23T17:52:05.990304+00:00",
         "closes": [
           {
-            "date": "2026-11-20",
-            "close": 58814.99
-          },
-          {
-            "date": "2026-11-21",
-            "close": 60086
-          },
-          {
             "date": "2026-11-22",
-            "close": 61163.01
+            "close": 120
           },
           {
             "date": "2026-12-15",
-            "close": 44237.8
+            "close": 104
           },
           {
             "date": "2026-12-21",
-            "close": 44995.99
+            "close": 100
           },
           {
             "date": "2026-12-22",
-            "close": 47976.41
+            "close": 110
           }
-        ]
+        ],
+        "fixture": "synthetic, not market observations"
       },
       "oil": {
         "source": "EIA",

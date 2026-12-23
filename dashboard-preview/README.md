@@ -1,0 +1,5 @@
+# Unified Dashboard – stage 2 (isolated UI preview)
+
+Serve the repository root with `python3 -m http.server 8765 --bind 127.0.0.1`, then open `http://127.0.0.1:8765/dashboard-preview/`. No external dependencies or writes. The original site, fetchers, signals and workflows are intentionally unchanged.
+
+The preview reads existing public repository snapshots and explicitly uses the existing 5/20/60 source horizons, not the mockup's 1/7/30. Returns are not date-aligned or validated for trading. Every available market row shows its source observation date. USDT has limited daily history, and equal-weight / NASDAQ do not have a supported source in this version. Missing rows/cells remain blank markers. The decision desk, ILRM common-date returns, and reports are non-operational placeholders until their own stages. No buy/sell or live data claims. Treasury curve is the existing official snapshot, with as-of date. Credit stress is a dated quarterly observation. All data read-only; no user records.

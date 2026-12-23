@@ -1,0 +1,187 @@
+{
+  "wallexCloses": {
+    "source": "wallex_udf_closing_minute",
+    "symbol": "USDTTMN",
+    "unit": "toman_per_usdt",
+    "date_basis": "Asia/Tehran",
+    "requested_end": "2026-12-22",
+    "closes": [
+      {
+        "date": "2026-12-22",
+        "close": 293324.0
+      },
+      {
+        "date": "2026-12-21",
+        "close": 290191.0
+      },
+      {
+        "date": "2026-12-15",
+        "close": 290347.0
+      },
+      {
+        "date": "2026-11-22",
+        "close": 271389.0
+      }
+    ],
+    "errors": [],
+    "fetched_at": "2026-12-23T16:05:44.232577+00:00"
+  },
+  "publicCloses": {
+    "schema": "public_daily_closes_v1",
+    "series": {
+      "btc": {
+        "source": "Coinbase Exchange",
+        "symbol": "BTC-USD",
+        "date_basis": "UTC",
+        "source_url": "https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400&start=2026-09-24T00%3A00%3A00Z&end=2026-12-23T00%3A00%3A00Z",
+        "fetched_at": "2026-12-23T17:52:05.990304+00:00",
+        "closes": [
+          {
+            "date": "2026-11-20",
+            "close": 58814.99
+          },
+          {
+            "date": "2026-11-21",
+            "close": 60086
+          },
+          {
+            "date": "2026-11-22",
+            "close": 61163.01
+          },
+          {
+            "date": "2026-12-15",
+            "close": 44237.8
+          },
+          {
+            "date": "2026-12-21",
+            "close": 44995.99
+          },
+          {
+            "date": "2026-12-22",
+            "close": 47976.41
+          }
+        ]
+      },
+      "oil": {
+        "source": "EIA",
+        "symbol": "RWTC",
+        "date_basis": "America/New_York",
+        "source_url": "https://www.eia.gov/petroleum/prices/data/12_series/D/history/PET_PRI_SPT_S1_D/RWTC.json",
+        "fetched_at": "2026-12-23T17:52:09.673662+00:00",
+        "closes": [
+          {
+            "date": "2026-11-20",
+            "close": 87.59
+          },
+          {
+            "date": "2026-12-15",
+            "close": 77.73
+          },
+          {
+            "date": "2026-12-21",
+            "close": 84.47
+          },
+          {
+            "date": "2026-12-22",
+            "close": 86.64
+          }
+        ]
+      }
+    },
+    "errors": {}
+  },
+  "tgjuCloses": {
+    "source": "tgju_archive_close",
+    "date_basis": "Asia/Tehran",
+    "series": {
+      "gold18": {
+        "symbol": "geram18",
+        "unit": "toman_per_gram_18k",
+        "fetched_at": "2026-12-23T17:52:11.438666+00:00",
+        "source_method": "archive_html",
+        "source_url": "https://www.tgju.org/profile/geram18/history",
+        "closes": [
+          {
+            "date": "2026-12-22",
+            "close": 25036900.0
+          },
+          {
+            "date": "2026-12-21",
+            "close": 25184700.0
+          },
+          {
+            "date": "2026-12-15",
+            "close": 24800100.0
+          },
+          {
+            "date": "2026-11-22",
+            "close": 23458400.0
+          },
+          {
+            "date": "2026-11-21",
+            "close": 22947000.0
+          }
+        ]
+      },
+      "gold": {
+        "symbol": "ons",
+        "unit": "usd_per_ounce",
+        "fetched_at": "2026-12-23T17:52:20.581590+00:00",
+        "source_method": "archive_html",
+        "source_url": "https://www.tgju.org/profile/ons/history",
+        "closes": [
+          {
+            "date": "2026-12-22",
+            "close": 3593.79
+          },
+          {
+            "date": "2026-12-21",
+            "close": 3645.55
+          },
+          {
+            "date": "2026-12-15",
+            "close": 3711.14
+          },
+          {
+            "date": "2026-11-21",
+            "close": 3535.0
+          },
+          {
+            "date": "2026-11-20",
+            "close": 3517.39
+          }
+        ]
+      },
+      "silver": {
+        "symbol": "silver",
+        "unit": "usd_per_ounce",
+        "fetched_at": "2026-12-23T17:52:32.081243+00:00",
+        "source_method": "archive_html",
+        "source_url": "https://www.tgju.org/profile/silver/history",
+        "closes": [
+          {
+            "date": "2026-12-22",
+            "close": 41.33
+          },
+          {
+            "date": "2026-12-21",
+            "close": 42.73
+          },
+          {
+            "date": "2026-12-15",
+            "close": 43.05
+          },
+          {
+            "date": "2026-11-21",
+            "close": 41.19
+          },
+          {
+            "date": "2026-11-20",
+            "close": 41.05
+          }
+        ]
+      }
+    },
+    "errors": {}
+  }
+}

@@ -1,4 +1,4 @@
-/* Stage 3: read-only display adapter. Does not calculate or change trading signals. */
+/* Stage 4: read-only display adapter. Does not calculate or change trading signals. */
 'use strict';
 (function(root, factory) {
   const model = factory();
@@ -7,7 +7,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function() {
   const HOUR = 3600000, DAY = 24 * HOUR;
   const POLICY = Object.freeze({ dailyHours:96, dailyDays:4, walletHours:36, creditReviewDays:120 });
-  const ASSETS = [ ['USDT/IRT','usdt'],['طلای ایران','gold18'],['شاخص هم‌وزن','equal'],['نقره جهانی','silver'],['XAUUSD','gold'],['WTI','oil'],['S&P 500','spx'],['NASDAQ','nq'],['BTCUSD','btc'] ];
+  const ASSETS = [ ['USDT/IRT','usdt'],['طلای ایران','gold18'],['شاخص هم‌وزن','equal'],['نقره جهانی','silver'],['XAUUSD','gold'],['WTI spot','oil'],['S&P 500','spx'],['NASDAQ-100','nq'],['BTC/USD','btc'] ];
   const SIGNAL_KEYS = ['asset_dollar','asset_gold','asset_coin','asset_meshgal','asset_gold18'];
   const finite = value => typeof value === 'number' && Number.isFinite(value);
   const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -38,23 +38,104 @@
     if(now-obs>=hours*HOUR)return {...out,status:'stale',reason:'observation_age_limit'};
     return {...out,status:'dated',reason:null};
   }
+  const HORIZONS=[1,7,30];
+  // Each horizon is anchored at the row's last completed observation, not today's clock.
+  // Never look forward. For markets with closures, at most 3 calendar days before
+  // the target are allowed; record the actual base date and duration.
+  function calendarReturns(rows, end, gap=0) {
+    const empty={returns:[null,null,null],returnWindows:[null,null,null],aboveMa20:null};
+    const endDay=dayNumber(end); if(endDay===null||!Array.isArray(rows)||rows.length>180)return empty;
+    const points=new Map();
+    for(const row of rows) {
+      const d=dayNumber(row?.date);
+      if(d===null||d>endDay||!positive(row?.close))return empty;
+      if(points.has(d)&&points.get(d)!==row.close)return empty;
+      points.set(d,row.close);
+    }
+    const last=points.get(endDay);
+    if(!positive(last))return empty;
+    const dates=[...points.keys()].sort((a,b)=>b-a);
+    const windows=HORIZONS.map(n=>{
+      const base=dates.find(d=>d<=endDay-n&&d>=endDay-n-gap);
+      if(base===undefined)return null;
+      const value=(last/points.get(base)-1)*100;
+      return finite(value)?{value,baseDate:new Date(base*DAY).toISOString().slice(0,10),endDate:end,actualDays:endDay-base}:null;
+    });
+    const recent=dates.slice(0,20);
+    const ma=recent.length===20&&endDay-recent.at(-1)<=40?recent.reduce((sum,d)=>sum+points.get(d),0)/20:null;
+    return {returns:windows.map(w=>w?.value??null),returnWindows:windows,aboveMa20:ma===null?null:last>ma};
+  }
+  function archived(record,rows,received,now,zone,gap,expectedEnd=null) {
+    if(!Array.isArray(rows)||!rows.length)return {...record,reason:'completed_history_missing'};
+    if(rows.length>180||rows.some(r=>dayNumber(r?.date)===null||!positive(r?.close)))return {...record,status:'unverified',reason:'invalid_history'};
+    const end=rows.map(r=>r.date).sort().at(-1);
+    const meta=assessDate(record,end,received,now,zone,POLICY.dailyDays);
+    if((expectedEnd!==null&&end!==expectedEnd)||dayNumber(end)>=dayNumber(zoneDate(now,zone))||
+      timestamp(received)===null||dayNumber(end)>=dayNumber(zoneDate(timestamp(received),zone)))return {...meta,status:'unverified',reason:'incomplete_or_mismatched_history'};
+    const unique=new Map();for(const r of rows){if(unique.has(r.date)&&unique.get(r.date)!==r.close)return {...meta,status:'unverified',reason:'conflicting_history'};unique.set(r.date,r.close);}
+    if(meta.status!=='dated')return meta;
+    return {...meta,...calendarReturns(rows,end,gap)};
+  }
   function marketData(input, now) {
-    const {global, domestic, tether}=input;
+    const {global, domestic, tether, wallexCloses, publicCloses, globalCloses, tgjuCloses}=input;
+    const tvSymbols={silver:'OANDA:XAGUSD',spx:'SP:SPX',nq:'NASDAQ:NDX'};
     return ASSETS.map(([label,key])=>{
-      const record={...base(key==='gold18'?'TGJU':key==='usdt'?'Wallex':key==='equal'||key==='nq'?null:'TradingView'),key,label,returns:[null,null,null],aboveMa20:null};
-      if(key==='equal'||key==='nq')return {...record,status:'not_connected',reason:'not_in_stage3'};
-      if(key==='usdt') {
+      const source=key==='gold18'||key==='gold'?'TGJU':key==='usdt'?'Wallex':key==='equal'?null:key==='btc'?'Coinbase Exchange':key==='oil'?'EIA via FRED':'TradingView';
+      const record={...base(source),key,label,returns:[null,null,null],returnWindows:[null,null,null],aboveMa20:null};
+      if(key==='equal')return {...record,status:'not_connected',reason:'identity_not_verified'};
+      if(['gold18','gold','silver'].includes(key)){
+        const specs={gold18:['geram18','toman_per_gram_18k'],gold:['ons','usd_per_ounce'],silver:['silver','usd_per_ounce']};
+        const saved=tgjuCloses?.series?.[key],spec=specs[key];
+        if(tgjuCloses?.source==='tgju_archive_close'&&tgjuCloses.date_basis==='Asia/Tehran'&&saved?.symbol===spec[0]&&saved.unit===spec[1]){
+          const candidate=archived({...record,source:'TGJU'},saved.closes,saved.fetched_at,now,'Asia/Tehran',3);
+          const currentRows=domestic?.close_history?.[key==='gold18'?'gold18':'gold_oz'];
+          const currentEnd=Array.isArray(currentRows)&&currentRows.length?currentRows.map(r=>r.date).sort().at(-1):null;
+          if(key==='silver'||!currentEnd||candidate.observedDate>currentEnd)return candidate;
+        }
+      }
+      if(key==='gold'||key==='gold18'){
+        const rows=domestic?.close_history?.[key==='gold18'?'gold18':'gold_oz'];
+        if(key==='gold18'){
+          const item=domestic?.instruments?.gold18;
+          if(!object(item))return record;
+          const meta=assessDate(record,item.last_date,domestic.fetched_at,now,'Asia/Tehran',POLICY.dailyDays);
+          if(!positive(item.last)||item.symbol!=='geram18'||item.price_field!=='close')return {...meta,status:'unverified',reason:'invalid_market_record'};
+          if(!Array.isArray(rows)||!rows.length)return {...meta,reason:'completed_history_missing'};
+          if(!rows.some(r=>r.date===item.last_date&&r.close===item.last))return {...meta,status:'unverified',reason:'mismatched_close'};
+          return archived(record,rows,domestic.fetched_at,now,'Asia/Tehran',3,item.last_date);
+        }
+        return archived(record,rows,domestic?.fetched_at,now,'Asia/Tehran',3);
+      }
+      if(key==='usdt'){
+        if(wallexCloses?.source==='wallex_udf_closing_minute'&&wallexCloses.symbol==='USDTTMN'&&wallexCloses.unit==='toman_per_usdt'&&wallexCloses.date_basis==='Asia/Tehran'&&dayNumber(wallexCloses.requested_end)!==null){
+          const result=archived(record,wallexCloses.closes,wallexCloses.fetched_at,now,'Asia/Tehran',0,wallexCloses.requested_end);
+          if(result.status==='dated'&&dayNumber(zoneDate(now,'Asia/Tehran'))-dayNumber(result.observedDate)>1)return {...result,status:'stale',reason:'missing_yesterday_close',returns:[null,null,null],returnWindows:[null,null,null],aboveMa20:null};
+          return result;
+        }
         if(!object(tether?.observations))return record;
         const last=Object.keys(tether.observations).sort().at(-1); if(!last)return record;
-        const obs=tether.observations[last]; const meta=assessTime(record,obs?.observed_at,tether.updated_at,now,POLICY.walletHours,'trade_timestamp');
+        const obs=tether.observations[last],meta=assessTime(record,obs?.observed_at,tether.updated_at,now,POLICY.walletHours,'trade_timestamp');
         if(tether.source!=='wallex_latest_trade'||tether.unit!=='toman_per_usdt'||!positive(obs?.price)||dayNumber(last)===null||last!==meta.observedDate)return {...meta,status:'unverified',reason:'invalid_trade_or_date'};
-        return meta; // Four stored observations are not a 5/20/60-day archive.
+        return {...meta,reason:'trade_snapshot_not_close'};
       }
-      const item=key==='gold18'?domestic?.instruments?.gold18:global?.series?.[key]; if(!object(item))return record;
-      const meta=key==='gold18'?assessDate(record,item.last_date,domestic.fetched_at,now,'Asia/Tehran',POLICY.dailyDays):assessTime(record,item.bar_at,global.fetched_at,now,POLICY.dailyHours,'daily_bar_timestamp');
-      if(!positive(item.last)||(key!=='gold18'&&global.source!=='tradingview'))return {...meta,status:'unverified',reason:'invalid_market_record'};
-      if(meta.status!=='dated')return meta;
-      return {...meta,returns:['chg_5d_pct','chg_20d_pct','chg_60d_pct'].map(k=>finite(item[k])?item[k]:null),aboveMa20:typeof item.above_ma20==='boolean'?item.above_ma20:null};
+      if(key==='btc'||key==='oil'){
+        const item=publicCloses?.series?.[key], zone=key==='btc'?'UTC':'America/New_York',symbol=key==='btc'?'BTC-USD':'DCOILWTICO';
+        if(publicCloses?.schema!=='public_daily_closes_v1'||item?.source!==source||item?.symbol!==symbol||item?.date_basis!==zone)return record;
+        const result=archived(record,item.closes,item.fetched_at,now,zone,key==='btc'?0:3);
+        if(key==='btc'&&result.status==='dated'&&dayNumber(zoneDate(now,zone))-dayNumber(result.observedDate)>1)return {...result,status:'stale',reason:'missing_yesterday_close',returns:[null,null,null],returnWindows:[null,null,null],aboveMa20:null};
+        return result;
+      }
+      const series=globalCloses?.series?.[key];
+      if(globalCloses?.source==='tradingview_completed_daily'&&globalCloses.date_basis==='UTC bar start date'&&series?.symbol===tvSymbols[key]){
+        const newest=timestamp(series.newest_bar_at), fetched=timestamp(series.fetched_at);
+        if(newest===null||fetched===null||newest>fetched||!Array.isArray(series.closes)||series.closes.some(r=>timestamp(r.bar_at)===null||timestamp(r.bar_at)>=newest||r.bar_at.slice(0,10)!==r.date))return {...record,status:'unverified',reason:'invalid_bar_history'};
+        return archived(record,series.closes,series.fetched_at,now,'UTC',3);
+      }
+      if(key==='nq')return {...record,status:'not_connected',reason:'completed_history_missing'};
+      const item=global?.series?.[key]; if(!object(item))return record;
+      const meta=assessTime(record,item.bar_at,global.fetched_at,now,POLICY.dailyHours,'daily_bar_timestamp');
+      if(!positive(item.last)||global.source!=='tradingview'||item.symbol!==tvSymbols[key])return {...meta,status:'unverified',reason:'invalid_market_record'};
+      return {...meta,reason:'completed_history_missing'};
     });
   }
   function treasuryData(data,now) {const record={...base('US Treasury'),yields:null};if(!object(data))return record;const meta=assessDate(record,data.as_of,data.fetched_at,now,'America/New_York',POLICY.dailyDays);const yields=['3m','2y','5y','10y'].map(k=>data.yields?.[k]);if(data.source!=='us_treasury_par_yield_curve'||!yields.every(finite))return {...meta,status:'unverified',reason:'invalid_curve'};return meta.status==='dated'?{...meta,yields}:meta;}
@@ -67,5 +148,5 @@
     const future=expiries.filter(at=>at>now);return {...base,...counts,earliestExpiry:expiries.length?new Date(Math.min(...expiries)).toISOString():null,nextExpiry:future.length?new Date(Math.min(...future)).toISOString():null,status:'checked'};
   }
   function normalize(input={},now=Date.now()) {if(!finite(now))throw new TypeError('Invalid check time');const markets=marketData(input,now),treasury=treasuryData(input.treasury,now),credit=creditData(input.credit,now),signal=signalData(input.signal,now);return {schema:'unified-dashboard-preview-v1',checkedAt:new Date(now).toISOString(),markets,treasury,credit,signal};}
-  return {normalize,timestamp,dayNumber,POLICY,SIGNAL_KEYS};
+  return {normalize,timestamp,dayNumber,calendarReturns,POLICY,SIGNAL_KEYS};
 });

@@ -1,0 +1,27 @@
+{
+  "source": "wallex_udf_closing_minute",
+  "symbol": "USDTTMN",
+  "unit": "toman_per_usdt",
+  "date_basis": "Asia/Tehran",
+  "requested_end": "2026-12-22",
+  "closes": [
+    {
+      "date": "2026-12-22",
+      "close": 293324.0
+    },
+    {
+      "date": "2026-12-21",
+      "close": 290191.0
+    },
+    {
+      "date": "2026-12-15",
+      "close": 290347.0
+    },
+    {
+      "date": "2026-11-22",
+      "close": 271389.0
+    }
+  ],
+  "errors": [],
+  "fetched_at": "2026-12-23T16:05:44.232577+00:00"
+}

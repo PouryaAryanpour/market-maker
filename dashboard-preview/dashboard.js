@@ -4,22 +4,23 @@
   const valid = value => typeof value === 'number' && Number.isFinite(value);
   const fmt = value => valid(value) ? `${value > 0 ? '+' : ''}${value.toFixed(2)}%` : '—';
   const page = document;
+  const reasonLabel={completed_history_missing:'تاریخچهٔ پایانی در دسترس نیست',trade_snapshot_not_close:'ثبت معامله، نه قیمت پایانی',missing_yesterday_close:'پایان روز قبل موجود نیست',identity_not_verified:'شناسهٔ شاخص تأیید نشده',daily_age_limit:'داده قدیمی است',conflicting_history:'داده‌های متناقض',incomplete_or_mismatched_history:'تاریخچه ناقص یا ناسازگار'};
   const stateLabel = { dated:'ثبت تاریخ‌دار',stale:'قدیمی',unverified:'تأییدنشده',missing:'داده موجود نیست',not_connected:'هنوز متصل نیست' };
   const dateText = value => value ? new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',dateStyle:'short',timeStyle:'short'}).format(new Date(value)) : '—';
   function cell(tr, value, cls, isHeader=false) { const td=page.createElement(isHeader?'th':'td'); if(isHeader)td.scope='row'; td.textContent=value; if(cls)td.className=cls; tr.append(td); return td; }
   async function get(url) { try { const r = await fetch(url,{cache:'no-store'}); if(!r.ok) return null; return await r.json(); } catch { return null; } }
   function recordMeta(rec) {
     const precision = rec.precision==='daily_bar_timestamp'?'زمان کندل (نه زمان بسته‌شدن قطعی)':rec.precision==='trade_timestamp'?'آخرین معامله در ثبت منبع':rec.precision==='release_date'?'تاریخ انتشار':'تاریخ منبع، بدون ساعت دقیق';
-    return `منبع: ${rec.source??'—'} | ${precision}: ${rec.observedAt??rec.observedDate??'—'} | زمان دریافت: ${rec.receivedAt??'—'}`;
+    return `منبع: ${rec.source??'—'} | ${precision}: ${rec.observedAt??rec.observedDate??'—'} | زمان دریافت: ${rec.receivedAt??'—'}${rec.reason?' | '+(reasonLabel[rec.reason]??'داده کافی نیست'):''}`;
   }
   function marketMap(markets) {
     const map=$('markets'); map.replaceChildren();
     for (const rec of markets) {
       const tr=page.createElement('tr'); cell(tr,rec.label,'row-label',true);
       const observation=rec.observedDate??'—'; const meta=cell(tr,'','market-meta'); meta.setAttribute('title',recordMeta(rec));meta.setAttribute('aria-label',recordMeta(rec)+' | '+stateLabel[rec.status]);
-      const d=page.createElement('span');d.className='date';d.textContent=observation;meta.append(d);
+      const d=page.createElement('span');d.className='date';d.textContent=observation+(rec.source?' · '+rec.source:'');meta.append(d);
       const badge=page.createElement('span');badge.className=`freshness ${rec.status}`;badge.textContent=stateLabel[rec.status];meta.append(badge);
-      for(const v of rec.returns) cell(tr,fmt(v),`num ${v===null?'missing':v>0?'pos':v<0?'neg':''}`);
+      for(const [i,v] of rec.returns.entries()) {const w=rec.returnWindows[i], horizon=[1,7,30][i];const adjusted=w&&w.actualDays!==horizon;const td=cell(tr,fmt(v)+(adjusted?'*':''),`num ${v===null?'missing':v>0?'pos':v<0?'neg':''}`);if(w){const detail=`${w.baseDate} → ${w.endDate} | ${w.actualDays} روز تقویمی | ${rec.source}`;td.setAttribute('title',detail);td.setAttribute('aria-label',fmt(v)+' | '+detail);}}
       const trend=rec.aboveMa20;cell(tr,trend===null?'—':trend?'بالاتر':'پایین‌تر',trend===null?'missing':'');map.append(tr);
     }
   }
@@ -54,8 +55,8 @@
     const counts=data.markets.reduce((a,r)=>(a[r.status]=(a[r.status]??0)+1,a),{});
     $('brief-text').textContent=`نقشه بازار: ${counts.dated??0} ثبت تاریخ‌دار، ${counts.stale??0} قدیمی، ${(counts.unverified??0)+(counts.missing??0)+(counts.not_connected??0)} ناکافی یا متصل‌نشده. گزارش تحلیلی هنوز فعال نیست.`;
   }
-  Promise.all([get('../market_history.json'),get('../iran_gold.json'),get('../data/usdt_daily.json'),get('../data/treasury_yields.json'),get('../data/credit_stress.json'),get('../signal.json')]).then(([global,domestic,tether,treasury,credit,signal])=>{
-    input={global,domestic,tether,treasury,credit,signal};render();
+  Promise.all([get('../market_history.json'),get('../iran_gold.json'),get('../data/usdt_daily.json'),get('../data/treasury_yields.json'),get('../data/credit_stress.json'),get('../signal.json'),get('wallex-closes.json'),get('public-closes.json'),get('global-closes.json'),get('tgju-closes.json')]).then(([global,domestic,tether,treasury,credit,signal,wallexCloses,publicCloses,globalCloses,tgjuCloses])=>{
+    input={global,domestic,tether,treasury,credit,signal,wallexCloses,publicCloses,globalCloses,tgjuCloses};render();
     // render schedules the next local freshness check without a network request.
   });
 })();

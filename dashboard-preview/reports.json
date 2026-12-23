@@ -1,0 +1,299 @@
+{
+  "schema": "market-maker-report-archive-v1",
+  "reports": [
+    {
+      "schema": "market-maker-report-v1",
+      "generatedAt": "2026-12-23T22:47:02.703Z",
+      "reportDate": "2026-12-24",
+      "mode": "research_only",
+      "daily": {
+        "days": 1,
+        "available": 5,
+        "total": 9,
+        "rows": [
+          {
+            "key": "usdt",
+            "label": "USDT/IRT",
+            "source": "Wallex",
+            "observedDate": "2026-12-22",
+            "status": "stale",
+            "value": null,
+            "baseDate": null,
+            "endDate": null
+          },
+          {
+            "key": "gold18",
+            "label": "طلای ایران",
+            "source": "TGJU",
+            "observedDate": "2026-12-22",
+            "status": "available",
+            "value": -0.59,
+            "baseDate": "2026-12-21",
+            "endDate": "2026-12-22"
+          },
+          {
+            "key": "equal",
+            "label": "شاخص هم‌وزن",
+            "source": null,
+            "observedDate": null,
+            "status": "not_connected",
+            "value": null,
+            "baseDate": null,
+            "endDate": null
+          },
+          {
+            "key": "silver",
+            "label": "نقره جهانی",
+            "source": "TGJU",
+            "observedDate": "2026-12-22",
+            "status": "available",
+            "value": -3.28,
+            "baseDate": "2026-12-21",
+            "endDate": "2026-12-22"
+          },
+          {
+            "key": "gold",
+            "label": "XAUUSD",
+            "source": "TGJU",
+            "observedDate": "2026-12-22",
+            "status": "available",
+            "value": -1.42,
+            "baseDate": "2026-12-21",
+            "endDate": "2026-12-22"
+          },
+          {
+            "key": "oil",
+            "label": "WTI spot",
+            "source": "EIA",
+            "observedDate": "2026-12-22",
+            "status": "available",
+            "value": 2.57,
+            "baseDate": "2026-12-21",
+            "endDate": "2026-12-22"
+          },
+          {
+            "key": "spx",
+            "label": "S&P 500",
+            "source": "TradingView",
+            "observedDate": "2026-12-22",
+            "status": "window_unavailable",
+            "value": null,
+            "baseDate": null,
+            "endDate": null
+          },
+          {
+            "key": "nq",
+            "label": "NASDAQ-100",
+            "source": "TradingView",
+            "observedDate": null,
+            "status": "not_connected",
+            "value": null,
+            "baseDate": null,
+            "endDate": null
+          },
+          {
+            "key": "btc",
+            "label": "BTC/USD",
+            "source": "Coinbase Exchange",
+            "observedDate": "2026-12-22",
+            "status": "available",
+            "value": 6.62,
+            "baseDate": "2026-12-21",
+            "endDate": "2026-12-22"
+          }
+        ],
+        "groups": [
+          {
+            "currency": "IRT",
+            "status": "insufficient_data",
+            "reason": "member_unavailable",
+            "baseDate": null,
+            "endDate": null,
+            "strongest": [],
+            "weakest": [],
+            "spread": null
+          },
+          {
+            "currency": "USD",
+            "status": "comparable",
+            "reason": null,
+            "baseDate": "2026-12-21",
+            "endDate": "2026-12-22",
+            "strongest": [
+              {
+                "key": "btc",
+                "label": "BTC/USD",
+                "value": 6.62
+              }
+            ],
+            "weakest": [
+              {
+                "key": "silver",
+                "label": "نقره جهانی",
+                "value": -3.28
+              }
+            ],
+            "spread": 9.9
+          }
+        ]
+      },
+      "weekly": {
+        "days": 7,
+        "available": 5,
+        "total": 9,
+        "rows": [
+          {
+            "key": "usdt",
+            "label": "USDT/IRT",
+            "source": "Wallex",
+            "observedDate": "2026-12-22",
+            "status": "stale",
+            "value": null,
+            "baseDate": null,
+            "endDate": null
+          },
+          {
+            "key": "gold18",
+            "label": "طلای ایران",
+            "source": "TGJU",
+            "observedDate": "2026-12-22",
+            "status": "available",
+            "value": 0.95,
+            "baseDate": "2026-12-15",
+            "endDate": "2026-12-22"
+          },
+          {
+            "key": "equal",
+            "label": "شاخص هم‌وزن",
+            "source": null,
+            "observedDate": null,
+            "status": "not_connected",
+            "value": null,
+            "baseDate": null,
+            "endDate": null
+          },
+          {
+            "key": "silver",
+            "label": "نقره جهانی",
+            "source": "TGJU",
+            "observedDate": "2026-12-22",
+            "status": "available",
+            "value": -4,
+            "baseDate": "2026-12-15",
+            "endDate": "2026-12-22"
+          },
+          {
+            "key": "gold",
+            "label": "XAUUSD",
+            "source": "TGJU",
+            "observedDate": "2026-12-22",
+            "status": "available",
+            "value": -3.16,
+            "baseDate": "2026-12-15",
+            "endDate": "2026-12-22"
+          },
+          {
+            "key": "oil",
+            "label": "WTI spot",
+            "source": "EIA",
+            "observedDate": "2026-12-22",
+            "status": "available",
+            "value": 11.46,
+            "baseDate": "2026-12-15",
+            "endDate": "2026-12-22"
+          },
+          {
+            "key": "spx",
+            "label": "S&P 500",
+            "source": "TradingView",
+            "observedDate": "2026-12-22",
+            "status": "window_unavailable",
+            "value": null,
+            "baseDate": null,
+            "endDate": null
+          },
+          {
+            "key": "nq",
+            "label": "NASDAQ-100",
+            "source": "TradingView",
+            "observedDate": null,
+            "status": "not_connected",
+            "value": null,
+            "baseDate": null,
+            "endDate": null
+          },
+          {
+            "key": "btc",
+            "label": "BTC/USD",
+            "source": "Coinbase Exchange",
+            "observedDate": "2026-12-22",
+            "status": "available",
+            "value": 8.45,
+            "baseDate": "2026-12-15",
+            "endDate": "2026-12-22"
+          }
+        ],
+        "groups": [
+          {
+            "currency": "IRT",
+            "status": "insufficient_data",
+            "reason": "member_unavailable",
+            "baseDate": null,
+            "endDate": null,
+            "strongest": [],
+            "weakest": [],
+            "spread": null
+          },
+          {
+            "currency": "USD",
+            "status": "comparable",
+            "reason": null,
+            "baseDate": "2026-12-15",
+            "endDate": "2026-12-22",
+            "strongest": [
+              {
+                "key": "oil",
+                "label": "WTI spot",
+                "value": 11.46
+              }
+            ],
+            "weakest": [
+              {
+                "key": "silver",
+                "label": "نقره جهانی",
+                "value": -4
+              }
+            ],
+            "spread": 15.46
+          }
+        ]
+      },
+      "macro": {
+        "treasury": {
+          "status": "available",
+          "observedDate": "2026-12-22",
+          "source": "US Treasury",
+          "yields": [
+            4.45,
+            4.85,
+            4.86,
+            5.02
+          ],
+          "spread5y2y": 1,
+          "spread10y2y": 17,
+          "spread10y3m": 57,
+          "changes": "not_available"
+        },
+        "credit": {
+          "status": "available",
+          "observedDate": "2026-11-10",
+          "period": "2026-Q3",
+          "source": "NY Fed",
+          "value": 6.87
+        }
+      },
+      "tradeAssessment": "not_evaluated",
+      "flowEvidence": "unavailable"
+    }
+  ]
+}

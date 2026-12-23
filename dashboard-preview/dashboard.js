@@ -76,6 +76,64 @@
       clues.append(card);
     }
   }
+  let reportPeriod='daily', selectedReport='live', latestReport=null, savedReports=[];
+  const reportRowStatus={stale:'قدیمی',unverified:'تأییدنشده',missing:'موجود نیست',not_connected:'متصل نیست',window_unavailable:'بازهٔ دقیق موجود نیست',dated:'داده کافی نیست'};
+  function reportCard(title){
+    const card=page.createElement('article');card.className='report-card';const h=page.createElement('h3');h.textContent=title;card.append(h);return card;
+  }
+  function reportLine(card,text,cls=''){
+    const p=page.createElement('p');p.textContent=text;if(cls)p.className=cls;card.append(p);return p;
+  }
+  function reportMarketLine(card,r){
+    const desc=r.status==='available'?`${r.label}: ${fmt(r.value)} · ${r.endDate}`:`${r.label}: ${reportRowStatus[r.status]??'داده کافی نیست'}${r.observedDate?' · '+r.observedDate:''}`;
+    const line=reportLine(card,desc,r.status==='available'?(r.value>0?'pos':r.value<0?'neg':''):'muted');
+    const detail=r.status==='available'?`${r.baseDate} → ${r.endDate} | ${r.source}`:`${r.source??'منبع تأیید نشده'} | ${r.observedDate??'—'}`;
+    line.setAttribute('title',detail);line.setAttribute('aria-label',desc+' | '+detail);
+  }
+  function groupLine(card,g){
+    const groupName=g.currency==='IRT'?'تومان':'دلار';
+    if(g.status!=='comparable'){reportLine(card,'مقایسهٔ '+groupName+': '+(rotationReasons[g.reason]??'داده کافی نیست'),'muted');return;}
+    const best=g.strongest.map(r=>r.label).join('، '),worst=g.weakest.map(r=>r.label).join('، ');
+    reportLine(card,g.spread===0?'قدرت قیمت در دقت نمایش برابر است.':`گروه ${groupName} · بیشترین: ${best} | کمترین: ${worst}`,'report-clue');
+    reportLine(card,`${g.baseDate} → ${g.endDate} · فاصله ${g.spread.toFixed(2)} واحد درصد`,'muted');
+  }
+  function sourceLinks(card,links){
+    const row=page.createElement('p');row.className='report-links';
+    for(const [label,url] of links){const a=page.createElement('a');a.textContent=label;a.setAttribute('href',url);a.setAttribute('target','_blank');a.setAttribute('rel','noopener noreferrer');row.append(a);}
+    card.append(row);
+  }
+  function renderReports(){
+    if(!latestReport)return;
+    const bundle=selectedReport==='live'?latestReport:savedReports.find(r=>r.reportDate===selectedReport);
+    if(!bundle)return;
+    const sec=bundle[reportPeriod],body=$('report-content');body.replaceChildren();
+    $('report-daily').setAttribute('aria-pressed',String(reportPeriod==='daily'));$('report-weekly').setAttribute('aria-pressed',String(reportPeriod==='weekly'));
+    $('report-meta').textContent=(selectedReport==='live'?'از آخرین ثبت‌های ذخیره‌شده':'گزارش ذخیره‌شده، بدون تفسیر دوباره')+' · روز تهران: '+bundle.reportDate+' · زمان بررسی: '+dateText(bundle.generatedAt)+' · '+sec.available+' از '+sec.total+' بازده دقیق قابل استفاده';
+    const iran=reportCard('ایران · بازار داخلی');for(const k of ['usdt','gold18','equal'])reportMarketLine(iran,sec.rows.find(r=>r.key===k));groupLine(iran,sec.groups[0]);sourceLinks(iran,[['Wallex','https://wallex.ir/'],['TGJU طلای ایران','https://www.tgju.org/profile/geram18/history']]);body.append(iran);
+    const global=reportCard('بازارهای جهانی');for(const k of ['gold','silver','oil','btc','spx','nq'])reportMarketLine(global,sec.rows.find(r=>r.key===k));groupLine(global,sec.groups[1]);sourceLinks(global,[['طلا','https://www.tgju.org/profile/ons/history'],['نقره','https://www.tgju.org/profile/silver/history'],['EIA WTI','https://www.eia.gov/dnav/pet/hist/rwtcd.htm'],['Coinbase','https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles']]);body.append(global);
+    const macro=reportCard('اقتصاد کلان · آمریکا'),t=bundle.macro.treasury,c=bundle.macro.credit;
+    if(t.status==='available'){
+      reportLine(macro,`خزانه‌داری · ${t.observedDate}`,'muted');
+      reportLine(macro,`3M ${t.yields[0].toFixed(2)}% | 2Y ${t.yields[1].toFixed(2)}% | 5Y ${t.yields[2].toFixed(2)}% | 10Y ${t.yields[3].toFixed(2)}%`,'metric-line');
+      reportLine(macro,`5Y–2Y: ${t.spread5y2y} bp | 10Y–2Y: ${t.spread10y2y} bp | 10Y–3M: ${t.spread10y3m} bp`,'metric-line');
+      reportLine(macro,'تغییر روزانه/هفتگی منحنی: تاریخچه کافی نیست','muted');
+    }else reportLine(macro,'منحنی بازده معتبر موجود نیست','muted');
+    if(c.status==='available'){reportLine(macro,`فشار اعتباری: جریان دیرکرد ۹۰+ روز ${c.value.toFixed(2)}% · ${c.period}`);reportLine(macro,`NY Fed · انتشار ${c.observedDate}`,'muted');}
+    else reportLine(macro,'فشار اعتباری: دادهٔ معتبر موجود نیست','muted');
+    reportLine(macro,'ریسک رکود: ارزیابی کامل انجام نشده','muted');sourceLinks(macro,[['Treasury','https://home.treasury.gov/resource-center/data-chart-center/interest-rates'],['NY Fed','https://www.newyorkfed.org/microeconomics/hhdc']]);body.append(macro);
+    const missing=sec.rows.filter(r=>r.status!=='available').map(r=>r.label+' ('+(reportRowStatus[r.status]??'ناقص')+')');
+    $('report-gaps').textContent=missing.length?'بازده دقیق در این نسخه موجود نیست: '+missing.join('، '):'همه بازده‌های این بازه ثبت شده‌اند.';
+  }
+  function setupArchive(raw,now){
+    savedReports=MarketDashboardReports.archiveEntries(raw,now);
+    const select=$('report-select');select.replaceChildren();const ongoing=page.createElement('option');ongoing.value='live';ongoing.textContent='آخرین داده‌های ثبت‌شده';select.append(ongoing);
+    for(const b of savedReports){const opt=page.createElement('option');opt.value=b.reportDate;opt.textContent='بایگانی · '+b.reportDate;select.append(opt);}
+    select.value=selectedReport;
+    $('archive-status').textContent=savedReports.length?`${savedReports.length} ثبت واقعی · آخرین: ${savedReports[0].reportDate} · زمان‌بندی هنوز فعال نشده`:'هنوز گزارش ذخیره‌شدهٔ معتبر موجود نیست';
+  }
+  $('report-daily').addEventListener('click',()=>{reportPeriod='daily';renderReports();});
+  $('report-weekly').addEventListener('click',()=>{reportPeriod='weekly';renderReports();});
+  $('report-select').addEventListener('change',()=>{selectedReport=$('report-select').value;renderReports();});
   let input=null,lastSignature=null;
   function render() {
     if(!input)return;
@@ -84,6 +142,7 @@
     if(typeof setTimeout==='function')setTimeout(render,MarketDashboardRotation.nextFreshnessCheck(Date.now(),data.signal.nextExpiry));
     const signature=JSON.stringify([data.markets,data.treasury,data.credit,data.signal]);if(signature===lastSignature)return;lastSignature=signature;
     marketMap(data.markets);drawCurve(data.treasury);rotationMap(rotation);decisionDesk(desk);
+    latestReport=MarketDashboardReports.buildReports(data,rotation,desk);renderReports();
     const c=data.credit; $('credit').textContent=c.value!==null?`دیرکرد ۹۰+ روز، جریان سالانه‌شده: ${c.value.toFixed(2)}% (${c.period})`:`${stateLabel[c.status]}${c.period?' · '+c.period:''}`;
     $('credit').setAttribute('title',`انتشار: ${c.observedDate??'—'} | بررسی: ${c.verifiedOn??'—'}`);
     const sig=data.signal; $('snapshot').textContent='زمان تولید ثبت مدل: '+dateText(sig.generatedAt);
@@ -91,10 +150,11 @@
     $('signal-status').textContent=sig.status==='checked'?`${sig.validCount} معتبر زمانی از ۵ · ${sig.expiredCount} منقضی · ${sig.unavailableCount} ناکافی`:'ثبت مدل تأیید نشده';
     const complete=data.markets.filter(r=>r.status==='dated'&&r.returns.every(valid)).length;
     const partial=data.markets.filter(r=>r.status==='dated'&&r.returns.some(valid)&&!r.returns.every(valid)).length;
-    $('brief-text').textContent=`نقشه بازار: ${complete} از ${data.markets.length} بازار با بازده کامل، ${partial} ناقص، ${data.markets.length-complete-partial} بدون بازده معتبر. گزارش تحلیلی هنوز فعال نیست.`;
+    $('brief-text').textContent=`نقشه بازار: ${complete} از ${data.markets.length} بازار با بازده کامل، ${partial} ناقص، ${data.markets.length-complete-partial} بدون بازده معتبر.`;
   }
-  Promise.all([get('../market_history.json'),get('../iran_gold.json'),get('../data/usdt_daily.json'),get('../data/treasury_yields.json'),get('../data/credit_stress.json'),get('../signal.json'),get('wallex-closes.json'),get('public-closes.json'),get('global-closes.json'),get('tgju-closes.json')]).then(([global,domestic,tether,treasury,credit,signal,wallexCloses,publicCloses,globalCloses,tgjuCloses])=>{
-    input={global,domestic,tether,treasury,credit,signal,wallexCloses,publicCloses,globalCloses,tgjuCloses};render();
+  Promise.all([get('../market_history.json'),get('../iran_gold.json'),get('../data/usdt_daily.json'),get('../data/treasury_yields.json'),get('../data/credit_stress.json'),get('../signal.json'),get('wallex-closes.json'),get('public-closes.json'),get('global-closes.json'),get('tgju-closes.json'),get('reports.json')]).then(([global,domestic,tether,treasury,credit,signal,wallexCloses,publicCloses,globalCloses,tgjuCloses,reportArchive])=>{
+    input={global,domestic,tether,treasury,credit,signal,wallexCloses,publicCloses,globalCloses,tgjuCloses};
+    const check=MarketDashboardData.normalize(input);setupArchive(reportArchive,Date.parse(check.checkedAt));render();
     // render schedules the next local freshness check without a network request.
   });
 })();

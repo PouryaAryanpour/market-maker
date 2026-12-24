@@ -1,8 +1,8 @@
 {
   "schema": "market-maker-source-rights-v1",
-  "checked_on": "2026-12-23",
+  "checked_on": "2026-12-24",
   "public_release_approved": false,
-  "noncommercial_use_confirmed": false,
+  "noncommercial_use_confirmed": true,
   "sources": {
     "EIA": {
       "status": "public_with_attribution",
@@ -19,7 +19,8 @@
     "Coin Metrics Community": {
       "status": "noncommercial_only",
       "license": "CC-BY-NC-4.0",
-      "url": "https://github.com/coinmetrics/data/blob/master/LICENSE"
+      "url": "https://github.com/coinmetrics/data/blob/master/LICENSE",
+      "public_noncommercial_display_approved": false
     },
     "Coinbase Exchange": {
       "status": "blocked",
@@ -56,6 +57,9 @@
     "CoinMarketCap Basic": {
       "status": "key_and_scope_pending",
       "url": "https://coinmarketcap.com/legal/pro-api-terms-commercial/"
+    },
+    "Legacy signal inputs": {
+      "status": "provenance_review_pending"
     }
   }
 }

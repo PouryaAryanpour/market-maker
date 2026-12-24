@@ -15,7 +15,7 @@ test('candidate schedule: two original slots, archive once only in noon window, 
 });
 test('release gate refuses unknown rights, incomplete report/market coverage and unverified deployment',()=>{
  const r=preflight({input,archive:{schema:reports.ARCHIVE,reports:[]},now});
- assert.equal(r.ready,false);assert.equal(r.coverage.daily,6);assert.ok(r.blockers.includes('explicit_publication_approval_missing'));assert.ok(r.blockers.includes('noncommercial_scope_unconfirmed:Coin Metrics Community'));
+ assert.equal(r.ready,false);assert.equal(r.coverage.daily,6);assert.ok(r.blockers.includes('explicit_publication_approval_missing'));assert.ok(r.blockers.includes('noncommercial_public_scope_unverified:Coin Metrics Community'));
  assert.ok(r.blockers.includes('source_rights_unverified:TGJU'));assert.ok(r.blockers.includes('market_history_coverage_incomplete'));assert.ok(r.blockers.includes('legacy_report_coverage_incomplete'));assert.ok(r.blockers.includes('public_archive_has_no_valid_capture'));
 });
 test('restricted Coinbase source is rejected even when previous snapshot still exists',()=>{
@@ -27,4 +27,25 @@ test('restricted Coinbase source is rejected even when previous snapshot still e
 test('archived restricted source cannot be redisplayed through the archive UI',()=>{
  const capture=require('./capture-report');const privateFixture=capture.capture(input,now);privateFixture.daily.rows.find(r=>r.key==='btc').source='Coinbase Exchange';
  assert.equal(reports.validBundle(privateFixture,now),false);assert.deepEqual(reports.archiveEntries({schema:reports.ARCHIVE,reports:[privateFixture]},now),[]);
+});
+
+test('pending CMC source is blocked in raw and archived data even when legacy policy is approved',()=>{
+ const policy=structuredClone(require('./source-rights.json'));policy.public_release_approved=true;
+ for(const [name,info] of Object.entries(policy.sources))if(name!=='CoinMarketCap Basic'){info.status='official_public';}
+ const data=structuredClone(input);data.publicCloses.series.btc.source='CoinMarketCap Basic';
+ const archived=require('./capture-report').capture(input,now);archived.daily.rows.find(r=>r.key==='btc').source='CoinMarketCap Basic';
+ const checks={reportCoverageParity:true,browserVerified:true,scheduledCadenceVerified:true,historyReview:true,payloadReviewed:true,attributionVerified:true};
+ const raw=preflight({input:data,archive:{schema:reports.ARCHIVE,reports:[]},policy,checks,now});
+ assert.ok(raw.blockers.includes('source_rights_unverified:CoinMarketCap Basic'));assert.equal(raw.ready,false);
+ const archive=preflight({input,archive:{schema:reports.ARCHIVE,reports:[archived]},policy,checks,now});
+ assert.ok(archive.blockers.includes('source_rights_unverified:CoinMarketCap Basic'));
+ assert.ok(!raw.shippedSources.includes('NASDAQ100'),'unused policy source is not an implicit data feed');
+});
+test('unknown or unclassified raw payloads fail closed and unused providers do not count',()=>{
+ const result=preflight({input:{publicCloses:{series:{eth:{source:'Unrecognized Feed'},btc:{closes:[]}}}},archive:{schema:reports.ARCHIVE,reports:[]},additionalPayloads:{'extra.json':{data:{x:1}}},now});
+ assert.ok(result.blockers.includes('source_rights_unverified:Unrecognized Feed'));
+ assert.ok(result.blockers.includes('source_rights_unverified:<unlabeled>'));
+ assert.ok(result.blockers.includes('source_rights_unverified:<unlabeled file:extra.json>'));
+ assert.ok(result.blockers.includes('candidate_payload_review_pending'));
+ assert.ok(!result.shippedSources.includes('Coin Metrics Community'));
 });

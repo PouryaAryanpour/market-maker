@@ -49,4 +49,21 @@ class Providers(unittest.TestCase):
         old={'schema':engine.SCHEMA,'series':{'btc':{'source':'Coinbase Exchange','symbol':'BTC-USD','date_basis':'UTC','fetched_at':NOW.isoformat(),'closes':[{'date':'2026-12-23','close':100}]}}}
         r=self.run_engine(lambda _:self.fail('unexpected fetch'),keys=('btc',),previous=old)
         self.assertEqual(r['series'],{})
+    def test_eth_reference_requires_opt_in_and_correct_asset(self):
+        calls=[]
+        def get(url):
+            calls.append(url)
+            return cm().replace('"btc"','"eth"')
+        self.assertEqual(self.run_engine(get,keys=('eth',))['series'],{})
+        self.assertEqual(calls,[])
+        current=self.run_engine(get,keys=('eth',),noncommercial=True)
+        self.assertEqual(current['series']['eth']['symbol'],'eth:PriceUSD')
+        self.assertEqual(current['series']['eth']['meaning'],'eth_usd_reference_daily')
+        self.assertEqual(current['series']['eth']['unit'],'usd_per_eth')
+        self.assertEqual(self.run_engine(lambda _:cm(),keys=('eth',),noncommercial=True)['series'],{})
+    def test_crypto_duplicates_and_partial_page_rejected(self):
+        duplicate=json.loads(cm());duplicate['data']*=2
+        self.assertEqual(self.run_engine(lambda _:json.dumps(duplicate),keys=('btc',),noncommercial=True)['series'],{})
+        partial=json.loads(cm());partial['next_page_url']='https://example.invalid/'
+        self.assertEqual(self.run_engine(lambda _:json.dumps(partial),keys=('btc',),noncommercial=True)['series'],{})
 if __name__=='__main__':unittest.main()

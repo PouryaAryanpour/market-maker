@@ -36,15 +36,18 @@ def normalize(rows,before):
     if not valid:raise ValueError('Empty history')
     return [{'date':d.isoformat(),'close':valid[d]} for d in sorted(valid)[-90:]]
 
-def coinmetrics(data,before):
+def coinmetrics(data,before,asset="btc"):
     # PriceUSD daily timestamps mark the BEGINNING of the day described; the
     # value is its UTC end-of-day reference price, not a Coinbase trade close.
+    if asset not in ('btc','eth'):raise ValueError('Unsupported reference asset')
     if not isinstance(data,dict) or data.get('next_page_url') or not isinstance(data.get('data'),list) or len(data['data'])>100:raise ValueError('Invalid or partial reference prices')
-    rows=[]
+    rows=[]; seen=set()
     for r in data['data']:
-        if not isinstance(r,dict) or r.get('asset')!='btc' or not re.fullmatch(r'\d{4}-\d{2}-\d{2}T00:00:00(?:\.0+)?Z',str(r.get('time'))):raise ValueError('Wrong asset or daily timestamp')
+        if not isinstance(r,dict) or r.get('asset')!=asset or not re.fullmatch(r'\d{4}-\d{2}-\d{2}T00:00:00(?:\.0+)?Z',str(r.get('time'))):raise ValueError('Wrong asset or daily timestamp')
         if not isinstance(r.get('PriceUSD'),str) or not re.fullmatch(r'\d+(?:\.\d+)?',r['PriceUSD']):raise ValueError('Invalid reference price')
-        rows.append((date.fromisoformat(r['time'][:10]),float(r['PriceUSD'])))
+        day=date.fromisoformat(r['time'][:10])
+        if day in seen:raise ValueError('Duplicate reference date')
+        seen.add(day);rows.append((day,float(r['PriceUSD'])))
     return normalize(rows,before)
 
 def fred(raw,before):

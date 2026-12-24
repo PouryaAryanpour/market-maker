@@ -42,8 +42,11 @@ PROVIDERS=(
     Provider('coinmetrics-priceusd','btc','Coin Metrics Community','btc:PriceUSD','UTC','btc_usd_reference_daily','usd_per_btc',
              lambda today:legacy.CM_URL+'?'+urlencode({'assets':'btc','metrics':'PriceUSD','frequency':'1d','start_time':(today-timedelta(days=90)).isoformat(),'end_time':today.isoformat(),'page_size':100}),
              lambda raw,before:legacy.coinmetrics(json.loads(raw),before),1,legacy.CM_LICENSE),
+    Provider('coinmetrics-eth-priceusd','eth','Coin Metrics Community','eth:PriceUSD','UTC','eth_usd_reference_daily','usd_per_eth',
+             lambda today:legacy.CM_URL+'?'+urlencode({'assets':'eth','metrics':'PriceUSD','frequency':'1d','start_time':(today-timedelta(days=90)).isoformat(),'end_time':today.isoformat(),'page_size':100}),
+             lambda raw,before:legacy.coinmetrics(json.loads(raw),before,'eth'),1,legacy.CM_LICENSE),
 )
-CONTRACTS={'oil':('wti_cushing_spot_daily','usd_per_barrel'),'btc':('btc_usd_reference_daily','usd_per_btc')}
+CONTRACTS={'oil':('wti_cushing_spot_daily','usd_per_barrel'),'btc':('btc_usd_reference_daily','usd_per_btc'),'eth':('eth_usd_reference_daily','usd_per_eth')}
 
 def policy_load():return json.loads((ROOT/'source-rights.json').read_text())
 def allowed(p,policy,noncommercial):
@@ -125,7 +128,7 @@ def main():
     old=json.loads(dest.read_text()) if dest.exists() else None
     if old is not None and (not isinstance(old,dict) or old.get('schema')!=SCHEMA or not isinstance(old.get('series'),dict)):
         parser.error('Existing output is not the expected snapshot; untouched')
-    outcome=refresh(old,noncommercial=args.noncommercial)
+    outcome=refresh(old,keys=('oil','btc','eth') if args.noncommercial else ('oil','btc'),noncommercial=args.noncommercial)
     if not outcome['series']:raise SystemExit('No verified authorized history; previous file untouched')
     with tempfile.NamedTemporaryFile(mode='w',dir=dest.parent,delete=False) as handle:
         name=handle.name;json.dump(outcome,handle,indent=2,allow_nan=False);handle.write('\n')

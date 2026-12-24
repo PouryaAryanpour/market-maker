@@ -39,3 +39,10 @@ test('unified report controls switch day/week and preserve frozen archive versus
  assert.equal(ids.markets.children[0].children[2].textContent,'—'); // archive selection never rewinds the current market map.
  assert.match(ids['archive-status'].textContent,/1 ثبت واقعی/);
 });
+
+test('ETH is a supplemental row label with fresh values; stale data suppresses them',async()=>{
+ const f=require('./stage5-fixture.json'),p=structuredClone(f.publicCloses);p.series.eth={...p.series.btc,symbol:'eth:PriceUSD'};
+ const ids=await render(true,Date.parse('2026-12-23T20:29:59Z'),{'public-closes.json':p});
+ assert.equal(ids.markets.children.length,9);assert.match(ids['eth-reference'].textContent,/ETH\/USD ref\..*1D .*7D .*30D /);
+ const old=await render(true,Date.parse('2026-12-24T20:29:59Z'),{'public-closes.json':p});assert.match(old['eth-reference'].textContent,/قدیمی/);assert.doesNotMatch(old['eth-reference'].textContent,/%/);
+});

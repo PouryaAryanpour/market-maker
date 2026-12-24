@@ -14,17 +14,62 @@ function schedulePlan(event,schedule,now){
   if(schedule===SLOTS.noon&&!noonWindow||schedule===SLOTS.midnight&&!midnightWindow)return {refresh:false,capture:false,reason:'late_or_wrong_slot'};
   return {refresh:true,capture:schedule===SLOTS.noon,reason:null};
 }
-function preflight({input,archive,policy=rights,checks={},now=Date.now()}){
+// Audit the data actually shipped. Explicit mappings are only for legacy schemas
+// without a source field; all source tags, including rejected/unrendered raw rows,
+// still enter the audit. Unlabeled new payloads fail closed.
+const ALIASES=Object.freeze({tradingview:'TradingView',tradingview_completed_daily:'TradingView',tgju_archive_close:'TGJU',wallex_latest_trade:'Wallex',wallex_udf_closing_minute:'Wallex',us_treasury_par_yield_curve:'US Treasury'});
+const INPUTS=Object.freeze({global:null,domestic:'TGJU',tether:null,treasury:null,credit:'NY Fed',signal:'Legacy signal inputs',wallexCloses:null,publicCloses:null,globalCloses:null,tgjuCloses:null});
+function shippedSources(input,archive,additionalPayloads={}){
+  const found=new Set();
+  const add=src=>found.add(typeof src==='string'&&src.trim()?(Object.hasOwn(ALIASES,src)?ALIASES[src]:src):'<unlabeled>');
+  function scan(obj,archiveMode=false){
+    if(!obj||typeof obj!=='object')return;
+    if(Array.isArray(obj)){obj.forEach(v=>scan(v,archiveMode));return;}
+    // An unavailable archive placeholder with neither an observed date nor data is
+    // only a UI label, not a distributed quote. Raw source tags are never skipped.
+    if((!archiveMode&&Object.hasOwn(obj,'source'))||(archiveMode&&(obj.observedDate!=null||obj.value!=null||obj.yields!=null||obj.status==='available')))add(obj.source);
+    for(const [k,v] of Object.entries(obj))if(k!=='source')scan(v,archiveMode);
+  }
+  for(const [key,payload] of Object.entries(input??{})){
+    if(payload==null)continue;
+    if(!Object.hasOwn(INPUTS,key)){found.add('<unlabeled input:'+key+'>');scan(payload);continue;}
+    const legacy=INPUTS[key];
+    if(legacy)add(legacy);
+    else if(key==='publicCloses'){
+      if(!payload.series||typeof payload.series!=='object')add(null);
+      else for(const row of Object.values(payload.series))add(row?.source);
+    }else if(!Object.hasOwn(payload,'source'))add(null);
+    if(key==='global'||key==='globalCloses'){
+      if(payload.series?.spx!=null)add('SP500');
+      if(payload.series?.nq!=null)add('NASDAQ100');
+    }
+    scan(payload);
+  }
+  scan(archive,true);
+  // A separate Pages payload inspection must explicitly enumerate any data files
+  // outside capture.load(). Unclassified extra payloads cannot be waived here.
+  for(const [file,payload] of Object.entries(additionalPayloads??{})){
+    if(!payload||!Array.isArray(payload.sources)||!payload.sources.length)found.add('<unlabeled file:'+file+'>');
+    else payload.sources.forEach(add);
+    scan(payload?.data);
+  }
+  return [...found].sort();
+}
+function preflight({input,archive,additionalPayloads={},policy=rights,checks={},now=Date.now()}){
   const data=adapter.normalize(input,now),rotation=rotationModel.rotation(data.markets),desk=rotationModel.decision(rotation,data.signal);
   const report=reportModel.buildReports(data,rotation,desk);
   const blockers=[];
   if(policy.schema!=='market-maker-source-rights-v1'||policy.public_release_approved!==true)blockers.push('explicit_publication_approval_missing');
-  const requiredSources=['TGJU','Wallex','TradingView','SP500','NASDAQ100','TSETMC','NY Fed','Coin Metrics Community'];
-  for(const name of requiredSources){
-    const status=policy.sources?.[name]?.status;
-    if(status==='noncommercial_only'){if(policy.noncommercial_use_confirmed!==true)blockers.push('noncommercial_scope_unconfirmed:'+name);}
-    else if(!['public_with_attribution','official_public','licensed_for_public_display'].includes(status))blockers.push('source_rights_unverified:'+name);
+  const sources=shippedSources(input,archive,additionalPayloads);
+  for(const name of sources){
+    const status=Object.hasOwn(policy.sources??{},name)?policy.sources[name].status:null;
+    if(status==='noncommercial_only'){
+      if(policy.noncommercial_use_confirmed!==true)blockers.push('noncommercial_scope_unconfirmed:'+name);
+      if(policy.sources[name].public_noncommercial_display_approved!==true)blockers.push('noncommercial_public_scope_unverified:'+name);
+    }else if(!['public_with_attribution','official_public','licensed_for_public_display'].includes(status))blockers.push('source_rights_unverified:'+name);
+    if(['public_with_attribution','noncommercial_only'].includes(status)&&checks.attributionVerified!==true)blockers.push('attribution_not_verified:'+name);
   }
+  if(!checks.payloadReviewed)blockers.push('candidate_payload_review_pending');
   if(input.publicCloses?.series?.btc?.source==='Coinbase Exchange')blockers.push('restricted_coinbase_source');
   if(report.daily.available!==9||report.weekly.available!==9)blockers.push('market_history_coverage_incomplete');
   if(!checks.reportCoverageParity)blockers.push('legacy_report_coverage_incomplete');
@@ -34,7 +79,7 @@ function preflight({input,archive,policy=rights,checks={},now=Date.now()}){
   const entries=reportModel.archiveEntries(archive,now);
   if(!entries.length)blockers.push('public_archive_has_no_valid_capture');
   if(archive?.reports?.some(b=>b.daily?.rows?.some(r=>r.source==='Coinbase Exchange')||b.weekly?.rows?.some(r=>r.source==='Coinbase Exchange')))blockers.push('restricted_archive_source');
-  return {schema:'market-maker-release-audit-v1',checkedAt:data.checkedAt,ready:blockers.length===0,blockers,coverage:{daily:report.daily.available,weekly:report.weekly.available,total:9},archiveRecords:entries.length,sourceStatus:data.markets.map(r=>({key:r.key,source:r.source,status:r.status,date:r.observedDate})),tradeAssessment:desk.tradeAssessment};
+  return {schema:'market-maker-release-audit-v1',checkedAt:data.checkedAt,ready:blockers.length===0,blockers,coverage:{daily:report.daily.available,weekly:report.weekly.available,total:9},archiveRecords:entries.length,shippedSources:sources,sourceStatus:data.markets.map(r=>({key:r.key,source:r.source,status:r.status,date:r.observedDate})),tradeAssessment:desk.tradeAssessment};
 }
 if(require.main===module){
   const archive=JSON.parse(fs.readFileSync(path.join(__dirname,'reports.json'),'utf8'));
@@ -42,4 +87,4 @@ if(require.main===module){
   console.log(JSON.stringify(r,null,2));
   if(process.argv.includes('--strict')&&!r.ready)process.exitCode=1;
 }
-module.exports={schedulePlan,preflight,SLOTS};
+module.exports={schedulePlan,preflight,shippedSources,SLOTS};

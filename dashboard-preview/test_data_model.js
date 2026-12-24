@@ -50,3 +50,11 @@ test('index archive remains excluded until publication rights are verified',()=>
  const f=fixtures();f.globalCloses={source:'tradingview_completed_daily',date_basis:'UTC bar start date',series:{spx:{symbol:'SP:SPX',fetched_at:'2026-12-23T01:00:00Z',newest_bar_at:'2026-12-23T00:00:00Z',closes:[{date:'2026-12-22',close:110,bar_at:'2026-12-22T00:00:00Z'},{date:'2026-12-21',close:100,bar_at:'2026-12-21T00:00:00Z'}]}}};
  const r=row(normalize(f,before),'spx');assert.ok(r.returns.every(v=>v===null));assert.equal(r.reason,'index_history_permission_unverified');
 });
+
+test('ETH supplementary reference uses exact windows, not a tenth report market, and expires with missing yesterday',()=>{
+ const f=fixtures(),closes=[{date:'2026-12-22',close:110},{date:'2026-12-21',close:100},{date:'2026-12-15',close:100},{date:'2026-11-22',close:100}];
+ f.publicCloses={schema:'public_daily_closes_v1',series:{eth:{source:'Coin Metrics Community',symbol:'eth:PriceUSD',license:'CC-BY-NC-4.0',date_basis:'UTC',fetched_at:'2026-12-23T01:00:00Z',closes}}};
+ const m=normalize(f,before);assert.equal(m.markets.length,9);assert.ok(m.cryptoSupplement.returns.every(v=>Math.abs(v-10)<1e-8));
+ assert.equal(normalize(f,before+86400000).cryptoSupplement.status,'stale');assert.ok(normalize(f,before+86400000).cryptoSupplement.returns.every(v=>v===null));
+ f.publicCloses.series.eth.symbol='btc:PriceUSD';assert.equal(normalize(f,before).cryptoSupplement.status,'not_connected');
+});

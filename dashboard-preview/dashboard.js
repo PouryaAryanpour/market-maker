@@ -140,7 +140,7 @@
     const data=MarketDashboardData.normalize(input);
     const rotation=MarketDashboardRotation.rotation(data.markets),desk=MarketDashboardRotation.decision(rotation,data.signal);
     if(typeof setTimeout==='function')setTimeout(render,MarketDashboardRotation.nextFreshnessCheck(Date.now(),data.signal.nextExpiry));
-    const signature=JSON.stringify([data.markets,data.treasury,data.credit,data.signal]);if(signature===lastSignature)return;lastSignature=signature;
+    const signature=JSON.stringify([data.markets,data.cryptoSupplement,data.treasury,data.credit,data.signal]);if(signature===lastSignature)return;lastSignature=signature;
     marketMap(data.markets);drawCurve(data.treasury);rotationMap(rotation);decisionDesk(desk);
     latestReport=MarketDashboardReports.buildReports(data,rotation,desk);renderReports();
     const c=data.credit; $('credit').textContent=c.value!==null?`دیرکرد ۹۰+ روز، جریان سالانه‌شده: ${c.value.toFixed(2)}% (${c.period})`:`${stateLabel[c.status]}${c.period?' · '+c.period:''}`;
@@ -148,6 +148,9 @@
     const sig=data.signal; $('snapshot').textContent='زمان تولید ثبت مدل: '+dateText(sig.generatedAt);
     $('signal-expiry').textContent='زودترین انقضای ثبت مدل: '+dateText(sig.earliestExpiry);
     $('signal-status').textContent=sig.status==='checked'?`${sig.validCount} معتبر زمانی از ۵ · ${sig.expiredCount} منقضی · ${sig.unavailableCount} ناکافی`:'ثبت مدل تأیید نشده';
+    const eth=data.cryptoSupplement;
+    $('eth-reference').textContent=eth.status==='dated'? 'ETH/USD ref. · '+eth.observedDate+' · 1D '+fmt(eth.returns[0])+' | 7D '+fmt(eth.returns[1])+' | 30D '+fmt(eth.returns[2])+' · دادهٔ تکمیلی، خارج از رتبه‌بندی و گزارش':'ETH/USD ref. · '+stateLabel[eth.status]+' · —';
+    $('eth-reference').setAttribute('title',recordMeta(eth));
     const complete=data.markets.filter(r=>r.status==='dated'&&r.returns.every(valid)).length;
     const partial=data.markets.filter(r=>r.status==='dated'&&r.returns.some(valid)&&!r.returns.every(valid)).length;
     $('brief-text').textContent=`نقشه بازار: ${complete} از ${data.markets.length} بازار با بازده کامل، ${partial} ناقص، ${data.markets.length-complete-partial} بدون بازده معتبر.`;

@@ -1,0 +1,49 @@
+{
+  "schema": "gold18-paper-v1",
+  "captured_at": "2026-12-24T07:24:41.901941+03:30",
+  "signal_date": "2026-12-24",
+  "entry_not_before": "2026-12-25",
+  "state": "ready",
+  "choices": {
+    "williams15": false,
+    "sma20": false
+  },
+  "hold_sessions": 5,
+  "round_trip_cost": 0.01,
+  "last_input_date": {
+    "gold18": "2026-12-22",
+    "ounce": "2026-12-23",
+    "usd": "2026-12-22"
+  },
+  "input_sha256": {
+    "gold18": "a3768081b7a91cdf724eeecfa06687d6bc0abed7dbc50f82a03864b5f6f2bed5",
+    "ounce": "b5ceb56fdeae8579c1b35fc53d76b17e74e4dcdf662acbcc1879456d1492435c",
+    "usd": "bfac96f04279873fdda4526da11d04040ebb0e4ea02afa27e7ff5e3f9d3ca623"
+  },
+  "williams15": -76.965377,
+  "gold_sma20": 25648830,
+  "valuation_filter": false,
+  "gold_closes": [
+    {
+      "date": "2026-12-17",
+      "close": 25140800
+    },
+    {
+      "date": "2026-12-19",
+      "close": 25202700
+    },
+    {
+      "date": "2026-12-20",
+      "close": 24838400
+    },
+    {
+      "date": "2026-12-21",
+      "close": 25184700
+    },
+    {
+      "date": "2026-12-22",
+      "close": 25036900
+    }
+  ],
+  "errors": []
+}

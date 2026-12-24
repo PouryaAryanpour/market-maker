@@ -135,6 +135,13 @@
         if(publicCloses?.schema!=='public_daily_closes_v1'||!validSource||item?.date_basis!==zone)return record;
         return archived({...record,source:item.source,sourceMethod:item.source==='EIA'?'official_daily_json':null},item.closes,item.fetched_at,now,zone,3);
       }
+      if(key==='spx'||key==='nq'){
+        const spec=key==='spx'?['SP500','S&P DJI via FRED','sp500_price_index_daily']:['NASDAQ100','Nasdaq via FRED','nasdaq100_price_index_daily'];
+        const item=publicCloses?.series?.[key];
+        if(publicCloses?.schema==='public_daily_closes_v1'&&item?.source===spec[1]&&item.symbol===spec[0]&&item.meaning===spec[2]&&item.unit==='index_points'&&item.scope==='private_personal_research'&&item.license==='FRED-personal-noncommercial-only'&&item.date_basis==='America/New_York')
+          return archived({...record,source:item.source,sourceMethod:'official FRED daily price index / personal research'},item.closes,item.fetched_at,now,'America/New_York',3);
+        if(item!=null)return {...record,status:'not_connected',reason:'index_history_permission_unverified'};
+      }
       const series=globalCloses?.series?.[key];
       if(key==='silver'&&globalCloses?.source==='tradingview_completed_daily'&&globalCloses.date_basis==='UTC bar start date'&&series?.symbol===tvSymbols[key]){
         const newest=timestamp(series.newest_bar_at), fetched=timestamp(series.fetched_at);

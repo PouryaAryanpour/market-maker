@@ -49,3 +49,13 @@ test('unknown or unclassified raw payloads fail closed and unused providers do n
  assert.ok(result.blockers.includes('candidate_payload_review_pending'));
  assert.ok(!result.shippedSources.includes('Coin Metrics Community'));
 });
+
+test('FRED copyrighted index history can never pass the public gate based on personal scope alone',()=>{
+ const data=structuredClone(input);data.publicCloses.series.spx={source:'S&P DJI via FRED',symbol:'SP500',scope:'private_personal_research'};
+ data.publicCloses.series.nq={source:'Nasdaq via FRED',symbol:'NASDAQ100',scope:'private_personal_research'};
+ const policy=structuredClone(require('./source-rights.json'));policy.public_release_approved=true;
+ const r=preflight({input:data,archive:{schema:reports.ARCHIVE,reports:[]},policy,now});
+ assert.ok(r.blockers.includes('personal_only_source_not_public:S&P DJI via FRED'));
+ assert.ok(r.blockers.includes('personal_only_source_not_public:Nasdaq via FRED'));
+ assert.equal(r.ready,false);
+});

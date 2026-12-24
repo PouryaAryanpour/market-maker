@@ -66,4 +66,18 @@ class Providers(unittest.TestCase):
         self.assertEqual(self.run_engine(lambda _:json.dumps(duplicate),keys=('btc',),noncommercial=True)['series'],{})
         partial=json.loads(cm());partial['next_page_url']='https://example.invalid/'
         self.assertEqual(self.run_engine(lambda _:json.dumps(partial),keys=('btc',),noncommercial=True)['series'],{})
+    def test_fred_index_private_only_exact_identity_and_missing_holidays(self):
+        calls=[]
+        data='observation_date,SP500\n2026-12-21,100\n2026-12-22,.\n2026-12-23,110\n2026-12-24,999\n'
+        def get(url):calls.append(url);return data
+        self.assertEqual(self.run_engine(get,keys=('spx',))['series'],{})
+        self.assertEqual(calls,[])
+        current=self.run_engine(get,keys=('spx',),noncommercial=True)
+        self.assertEqual(current['series']['spx']['closes'],[{'date':'2026-12-21','close':100.0},{'date':'2026-12-23','close':110.0}])
+        self.assertEqual(current['series']['spx']['scope'],'private_personal_research')
+        self.assertEqual(current['series']['spx']['license'],engine.FRED_PERSONAL_LICENSE)
+        self.assertEqual(self.run_engine(get,keys=('nq',),noncommercial=True)['series'],{})
+    def test_fred_rejects_duplicate_wrong_column_or_invalid_level(self):
+        for bad in ['observation_date,SP500\n2026-12-23,100\n2026-12-23,100\n','observation_date,QQQ\n2026-12-23,100\n','observation_date,SP500\n2026-12-23,0\n']:
+            self.assertEqual(self.run_engine(lambda _:bad,keys=('spx',),noncommercial=True)['series'],{})
 if __name__=='__main__':unittest.main()

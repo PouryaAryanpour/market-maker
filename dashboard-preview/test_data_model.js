@@ -58,3 +58,14 @@ test('ETH supplementary reference uses exact windows, not a tenth report market,
  assert.equal(normalize(f,before+86400000).cryptoSupplement.status,'stale');assert.ok(normalize(f,before+86400000).cryptoSupplement.returns.every(v=>v===null));
  f.publicCloses.series.eth.symbol='btc:PriceUSD';assert.equal(normalize(f,before).cryptoSupplement.status,'not_connected');
 });
+
+test('private exact S&P and Nasdaq index histories are dated, do not accept index proxies or stale data',()=>{
+ const f=fixtures(),closes=[{date:'2026-12-22',close:110},{date:'2026-12-21',close:100},{date:'2026-12-15',close:100},{date:'2026-11-22',close:100}];
+ const common={scope:'private_personal_research',license:'FRED-personal-noncommercial-only',date_basis:'America/New_York',unit:'index_points',fetched_at:'2026-12-23T12:00:00Z',closes};
+ f.publicCloses={schema:'public_daily_closes_v1',series:{spx:{...common,source:'S&P DJI via FRED',symbol:'SP500',meaning:'sp500_price_index_daily'},nq:{...common,source:'Nasdaq via FRED',symbol:'NASDAQ100',meaning:'nasdaq100_price_index_daily'}}};
+ const now=Date.parse('2026-12-23T14:00:00Z'),m=normalize(f,now);
+ for(const key of ['spx','nq']){assert.equal(row(m,key).status,'dated');assert.ok(row(m,key).returns.every(v=>Math.abs(v-10)<1e-8));}
+ assert.equal(row(normalize(f,now+5*86400000),'nq').status,'stale');
+ f.publicCloses.series.nq.symbol='QQQ';assert.equal(row(normalize(f,now),'nq').status,'not_connected');
+ assert.equal(row(m,'equal').status,'not_connected');
+});

@@ -60,6 +60,18 @@
     },
     "Legacy signal inputs": {
       "status": "provenance_review_pending"
+    },
+    "S&P DJI via FRED": {
+      "status": "personal_only",
+      "license": "FRED-personal-noncommercial-only",
+      "url": "https://fred.stlouisfed.org/series/SP500",
+      "terms": "https://fred.stlouisfed.org/legal/"
+    },
+    "Nasdaq via FRED": {
+      "status": "personal_only",
+      "license": "FRED-personal-noncommercial-only",
+      "url": "https://fred.stlouisfed.org/series/NASDAQ100",
+      "terms": "https://fred.stlouisfed.org/legal/"
     }
   }
 }

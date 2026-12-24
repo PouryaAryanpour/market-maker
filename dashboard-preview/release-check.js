@@ -63,7 +63,8 @@ function preflight({input,archive,additionalPayloads={},policy=rights,checks={},
   const sources=shippedSources(input,archive,additionalPayloads);
   for(const name of sources){
     const status=Object.hasOwn(policy.sources??{},name)?policy.sources[name].status:null;
-    if(status==='noncommercial_only'){
+    if(status==='personal_only'){blockers.push('personal_only_source_not_public:'+name);}
+    else if(status==='noncommercial_only'){
       if(policy.noncommercial_use_confirmed!==true)blockers.push('noncommercial_scope_unconfirmed:'+name);
       if(policy.sources[name].public_noncommercial_display_approved!==true)blockers.push('noncommercial_public_scope_unverified:'+name);
     }else if(!['public_with_attribution','official_public','licensed_for_public_display'].includes(status))blockers.push('source_rights_unverified:'+name);

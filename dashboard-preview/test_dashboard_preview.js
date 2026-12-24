@@ -46,3 +46,12 @@ test('ETH is a supplemental row label with fresh values; stale data suppresses t
  assert.equal(ids.markets.children.length,9);assert.match(ids['eth-reference'].textContent,/ETH\/USD ref\..*1D .*7D .*30D /);
  const old=await render(true,Date.parse('2026-12-24T20:29:59Z'),{'public-closes.json':p});assert.match(old['eth-reference'].textContent,/قدیمی/);assert.doesNotMatch(old['eth-reference'].textContent,/%/);
 });
+
+test('private FRED daily price index histories appear in existing rows, not futures proxies',async()=>{
+ const closes=[{date:'2026-12-22',close:110},{date:'2026-12-21',close:100},{date:'2026-12-15',close:100},{date:'2026-11-22',close:100}];
+ const common={scope:'private_personal_research',license:'FRED-personal-noncommercial-only',date_basis:'America/New_York',unit:'index_points',fetched_at:'2026-12-23T12:00:00Z',closes};
+ const p={schema:'public_daily_closes_v1',series:{spx:{...common,source:'S&P DJI via FRED',symbol:'SP500',meaning:'sp500_price_index_daily'},nq:{...common,source:'Nasdaq via FRED',symbol:'NASDAQ100',meaning:'nasdaq100_price_index_daily'}}};
+ const ids=await render(true,Date.parse('2026-12-23T14:00:00Z'),{'public-closes.json':p});
+ for(const i of [6,7])assert.deepEqual(ids.markets.children[i].children.slice(2,5).map(x=>x.textContent),['+10.00%','+10.00%','+10.00%']);
+ assert.equal(ids.markets.children[2].children[2].textContent,'—');
+});

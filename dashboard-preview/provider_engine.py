@@ -35,6 +35,29 @@ class Provider:
     max_age_days:int
     license:str|None=None
 
+FRED_PERSONAL_LICENSE='FRED-personal-noncommercial-only'
+def fred_index_csv(raw,before,symbol):
+    import csv,io
+    if symbol not in ('SP500','NASDAQ100'):raise ValueError('unknown index')
+    reader=csv.DictReader(io.StringIO(raw))
+    fields=reader.fieldnames or []
+    if fields not in [['observation_date',symbol],['DATE',symbol]]:raise ValueError('wrong index CSV schema')
+    seen=set();rows=[]
+    for row in reader:
+        if None in row or len(seen)>=180:raise ValueError('invalid CSV extent')
+        day=date.fromisoformat(row[fields[0]])
+        if day in seen:raise ValueError('duplicate index date')
+        seen.add(day)
+        value=row[symbol]
+        if value in ('','.'):continue
+        number=float(value)
+        if not math.isfinite(number) or number<=0:raise ValueError('invalid index level')
+        if day<before:rows.append((day,number))
+    return legacy.normalize(rows,before)
+
+def fred_index_url(today,symbol):
+    return 'https://fred.stlouisfed.org/graph/fredgraph.csv?'+urlencode({'id':symbol,'cosd':(today-timedelta(days=140)).isoformat()})
+
 PROVIDERS=(
     Provider('eia-rwtc','oil','EIA','RWTC','America/New_York','wti_cushing_spot_daily','usd_per_barrel',lambda _:legacy.EIA_URL,legacy.eia_json,3),
     Provider('fred-eia-rwtc','oil','EIA via FRED','DCOILWTICO','America/New_York','wti_cushing_spot_daily','usd_per_barrel',
@@ -45,14 +68,19 @@ PROVIDERS=(
     Provider('coinmetrics-eth-priceusd','eth','Coin Metrics Community','eth:PriceUSD','UTC','eth_usd_reference_daily','usd_per_eth',
              lambda today:legacy.CM_URL+'?'+urlencode({'assets':'eth','metrics':'PriceUSD','frequency':'1d','start_time':(today-timedelta(days=90)).isoformat(),'end_time':today.isoformat(),'page_size':100}),
              lambda raw,before:legacy.coinmetrics(json.loads(raw),before,'eth'),1,legacy.CM_LICENSE),
+    Provider('fred-sp500','spx','S&P DJI via FRED','SP500','America/New_York','sp500_price_index_daily','index_points',
+             lambda today:fred_index_url(today,'SP500'),lambda raw,before:fred_index_csv(raw,before,'SP500'),3,FRED_PERSONAL_LICENSE),
+    Provider('fred-nasdaq100','nq','Nasdaq via FRED','NASDAQ100','America/New_York','nasdaq100_price_index_daily','index_points',
+             lambda today:fred_index_url(today,'NASDAQ100'),lambda raw,before:fred_index_csv(raw,before,'NASDAQ100'),3,FRED_PERSONAL_LICENSE),
 )
-CONTRACTS={'oil':('wti_cushing_spot_daily','usd_per_barrel'),'btc':('btc_usd_reference_daily','usd_per_btc'),'eth':('eth_usd_reference_daily','usd_per_eth')}
+CONTRACTS={'oil':('wti_cushing_spot_daily','usd_per_barrel'),'btc':('btc_usd_reference_daily','usd_per_btc'),'eth':('eth_usd_reference_daily','usd_per_eth'),'spx':('sp500_price_index_daily','index_points'),'nq':('nasdaq100_price_index_daily','index_points')}
 
 def policy_load():return json.loads((ROOT/'source-rights.json').read_text())
 def allowed(p,policy,noncommercial):
     if policy.get('schema')!='market-maker-source-rights-v1':return False
     state=policy.get('sources',{}).get(p.source,{})
     if state.get('status') in ('public_with_attribution','official_public','licensed_for_public_display'):return True
+    if state.get('status')=='personal_only':return noncommercial and policy.get('noncommercial_use_confirmed') is True and p.license==state.get('license')==FRED_PERSONAL_LICENSE
     return state.get('status')=='noncommercial_only' and noncommercial and state.get('license')==p.license=='CC-BY-NC-4.0'
 
 def validate(rows,today):
@@ -67,6 +95,7 @@ def validate(rows,today):
 
 def spec_for(item,key,providers,policy,noncommercial):
     for p in providers:
+        if p.license==FRED_PERSONAL_LICENSE and (item.get('scope')!='private_personal_research' or item.get('meaning')!=p.meaning or item.get('unit')!=p.unit):continue
         if p.key==key and p.source==item.get('source') and p.symbol==item.get('symbol') and p.zone==item.get('date_basis') and p.license==item.get('license') and (p.meaning,p.unit)==CONTRACTS[key] and allowed(p,policy,noncommercial):
             return p
     return None
@@ -103,7 +132,8 @@ def refresh(previous=None,*,keys=('oil','btc'),providers=PROVIDERS,policy=None,n
                 if received<started or received.astimezone(ZoneInfo(p.zone)).date()!=today:raise ValueError('capture boundary')
                 end=validate(rows,today)
                 entry={'source':p.source,'symbol':p.symbol,'date_basis':p.zone,'source_url':url,'fetched_at':received.isoformat(),'closes':rows,'provider_id':p.id,'meaning':p.meaning,'unit':p.unit}
-                if p.license:entry.update(license=p.license,license_url='https://creativecommons.org/licenses/by-nc/4.0/')
+                if p.license:entry.update(license=p.license,license_url='https://fred.stlouisfed.org/legal/' if p.license==FRED_PERSONAL_LICENSE else 'https://creativecommons.org/licenses/by-nc/4.0/')
+                if p.license==FRED_PERSONAL_LICENSE:entry.update(scope='private_personal_research',attribution=p.source,source_page='https://fred.stlouisfed.org/series/'+p.symbol)
                 candidates.append((end,entry,p,True))
                 age=(today-end).days
                 attempts.append({'provider':p.id,'status':'verified' if age<=p.max_age_days else 'stale','end':end.isoformat()})
@@ -120,7 +150,7 @@ def refresh(previous=None,*,keys=('oil','btc'),providers=PROVIDERS,policy=None,n
     return {'schema':SCHEMA,'series':output,'errors':errors,'provider_attempts':attempts,'mode':'research_only'}
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--live',action='store_true');parser.add_argument('--noncommercial',action='store_true');parser.add_argument('--output',type=Path);args=parser.parse_args()
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--live',action='store_true');parser.add_argument('--noncommercial',action='store_true');parser.add_argument('--output',type=Path);parser.add_argument('--personal-indices',action='store_true',help='Opt in to private FRED index downloads; no publication');args=parser.parse_args()
     if not args.live:parser.error('Explicit --live required for network; tests are offline')
     if not args.output:parser.error('Separate research --output required')
     dest=args.output.resolve()
@@ -128,7 +158,10 @@ def main():
     old=json.loads(dest.read_text()) if dest.exists() else None
     if old is not None and (not isinstance(old,dict) or old.get('schema')!=SCHEMA or not isinstance(old.get('series'),dict)):
         parser.error('Existing output is not the expected snapshot; untouched')
-    outcome=refresh(old,keys=('oil','btc','eth') if args.noncommercial else ('oil','btc'),noncommercial=args.noncommercial)
+    if args.personal_indices and not args.noncommercial:parser.error('Personal indices require --noncommercial')
+    keys=('oil','btc','eth') if args.noncommercial else ('oil','btc')
+    if args.personal_indices:keys+=('spx','nq')
+    outcome=refresh(old,keys=keys,noncommercial=args.noncommercial)
     if not outcome['series']:raise SystemExit('No verified authorized history; previous file untouched')
     with tempfile.NamedTemporaryFile(mode='w',dir=dest.parent,delete=False) as handle:
         name=handle.name;json.dump(outcome,handle,indent=2,allow_nan=False);handle.write('\n')

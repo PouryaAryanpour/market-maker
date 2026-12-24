@@ -59,3 +59,10 @@ test('FRED copyrighted index history can never pass the public gate based on per
  assert.ok(r.blockers.includes('personal_only_source_not_public:Nasdaq via FRED'));
  assert.equal(r.ready,false);
 });
+
+test('Servatmandi private manual chart sample is flagged in raw input even if it is stale and not rendered as current',()=>{
+ const data=structuredClone(input);data.publicCloses.series.equal={source:'Servatmandi',symbol:'67130298613737946',scope:'private_personal_research',closes:[]};
+ const policy=structuredClone(require('./source-rights.json'));policy.public_release_approved=true;
+ const r=preflight({input:data,archive:{schema:reports.ARCHIVE,reports:[]},policy,now});
+ assert.ok(r.shippedSources.includes('Servatmandi'));assert.ok(r.blockers.includes('source_rights_unverified:Servatmandi'));assert.equal(r.ready,false);
+});

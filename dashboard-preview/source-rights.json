@@ -72,6 +72,12 @@
       "license": "FRED-personal-noncommercial-only",
       "url": "https://fred.stlouisfed.org/series/NASDAQ100",
       "terms": "https://fred.stlouisfed.org/legal/"
+    },
+    "Servatmandi": {
+      "status": "permission_unverified",
+      "url": "https://servatmandi.com/Terms",
+      "personal_manual_sample_only": true,
+      "public_display_approved": false
     }
   }
 }

@@ -69,3 +69,22 @@ test('private exact S&P and Nasdaq index histories are dated, do not accept inde
  f.publicCloses.series.nq.symbol='QQQ';assert.equal(row(normalize(f,now),'nq').status,'not_connected');
  assert.equal(row(m,'equal').status,'not_connected');
 });
+
+test('private manually captured equal-weight sample is exact, sparse, and separately historical if a recent session is missing',()=>{
+ const make=(closes)=>({source:'Servatmandi',source_url:'https://servatmandi.com/TsetmcIndex/Chart/67130298613737946',symbol:'67130298613737946',meaning:'tse_total_equal_weight_daily_index',unit:'index_points',scope:'private_personal_research',method:'manual_public_chart_sample',date_basis:'Asia/Tehran',fetched_at:'2026-12-24T15:00:52Z',closes});
+ const now=Date.parse('2026-12-24T15:20:00Z'),f=fixtures();
+ const closes=[{date:'2026-11-21',close:100},{date:'2026-12-14',close:100},{date:'2026-12-20',close:100},{date:'2026-12-21',close:110}];
+ f.publicCloses={schema:'public_daily_closes_v1',series:{equal:make(closes)}};
+ let e=row(normalize(f,now),'equal');
+ assert.equal(e.status,'stale');assert.equal(e.observedDate,'2026-12-21');assert.equal(e.reason,'manual_index_missing_recent_session');
+ assert.deepEqual(e.returns,[null,null,null]);assert.equal(e.aboveMa20,null);assert.equal(e.historicalSample.pointCount,4);
+ assert.ok(e.historicalSample.returns.every(x=>Math.abs(x-10)<1e-8));
+ const fresh=[{date:'2026-11-23',close:100},{date:'2026-12-16',close:100},{date:'2026-12-22',close:100},{date:'2026-12-23',close:110}];
+ f.publicCloses.series.equal=make(fresh);
+ e=row(normalize(f,now),'equal');assert.equal(e.status,'dated');assert.ok(e.returns.every(x=>Math.abs(x-10)<1e-8));assert.equal(e.aboveMa20,null);
+ f.publicCloses.series.equal.closes=fresh.filter(r=>r.date!=='2026-12-22');
+ assert.equal(row(normalize(f,now),'equal').returns[0],null);
+ for(const alteration of [{symbol:'TEDPIX'},{scope:'public'},{method:'api'},{fetched_at:'2026-12-25T01:00:00Z'},{closes:[...fresh,fresh[0]]},{closes:[...fresh,{date:'2026-12-24',close:110}]},{closes:[...fresh,{date:'2026-12-18',close:110}]}]){
+   f.publicCloses.series.equal={...make(fresh),...alteration};const invalid=row(normalize(f,now),'equal');assert.equal(invalid.status,'unverified');assert.ok(invalid.returns.every(x=>x===null));assert.equal(invalid.historicalSample,undefined);
+ }
+});

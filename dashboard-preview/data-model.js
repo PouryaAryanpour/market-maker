@@ -92,7 +92,36 @@
     return ASSETS.map(([label,key])=>{
       const source=key==='gold18'||key==='gold'?'TGJU':key==='usdt'?'Wallex':key==='equal'?null:key==='btc'?'Coin Metrics Community':key==='oil'?'EIA via FRED':'TradingView';
       const record={...base(source),key,label,returns:[null,null,null],returnWindows:[null,null,null],aboveMa20:null};
-      if(key==='equal')return {...record,status:'not_connected',reason:'official_index_feed_unavailable'};
+      if(key==='equal'){
+        const item=publicCloses?.series?.equal;
+        if(!item)return {...record,status:'not_connected',reason:'official_index_feed_unavailable'};
+        const zone='Asia/Tehran';
+        if(publicCloses.schema!=='public_daily_closes_v1'||item.source!=='Servatmandi'||item.symbol!=='67130298613737946'||
+          item.meaning!=='tse_total_equal_weight_daily_index'||item.unit!=='index_points'||item.date_basis!==zone||
+          item.scope!=='private_personal_research'||item.method!=='manual_public_chart_sample'||
+          item.source_url!=='https://servatmandi.com/TsetmcIndex/Chart/67130298613737946')
+          return {...record,status:'unverified',reason:'invalid_manual_index_sample'};
+        const marked={...record,source:item.source,sourceMethod:'ثبت دستی نمودار عمومی؛ نمونهٔ شخصی'};
+        const rows=item.closes, receipt=timestamp(item.fetched_at);
+        if(!Array.isArray(rows)||!rows.length||rows.length>90||receipt===null||receipt>now||
+          rows.some(r=>dayNumber(r?.date)===null||!positive(r?.close)||
+            [4,5].includes(new Date(r.date+'T00:00:00Z').getUTCDay())||r.date>=zoneDate(receipt,zone))||
+          new Set(rows.map(r=>r.date)).size!==rows.length)
+          return {...marked,status:'unverified',reason:'invalid_manual_index_sample'};
+        const end=rows.map(r=>r.date).sort().at(-1);
+        const meta=archived(marked,rows,item.fetched_at,now,zone,0,end);
+        if(!['dated','stale'].includes(meta.status))return meta;
+        const sample=calendarReturns(rows,end,0);
+        // Missing sessions in a sparse chart sample are not necessarily holidays.
+        // Conservatively require the most recent prior Sat-Wed session; do not
+        // supply a moving average or claim an automated update.
+        let expected=dayNumber(zoneDate(now,zone)) - 1;
+        while([4,5].includes(new Date(expected*DAY).getUTCDay()))expected--;
+        const fresh=meta.status==='dated'&&dayNumber(end)===expected;
+        return {...meta,status:fresh?'dated':'stale',reason:fresh?null:'manual_index_missing_recent_session',
+          returns:fresh?sample.returns:[null,null,null],returnWindows:fresh?sample.returnWindows:[null,null,null],
+          aboveMa20:null,historicalSample:{observedDate:end,pointCount:rows.length,returns:sample.returns,returnWindows:sample.returnWindows}};
+      }
       if(['gold18','gold','silver'].includes(key)){
         const specs={gold18:['geram18','toman_per_gram_18k'],gold:['ons','usd_per_ounce'],silver:['silver','usd_per_ounce']};
         const saved=tgjuCloses?.series?.[key],spec=specs[key];

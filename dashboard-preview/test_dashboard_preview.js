@@ -55,3 +55,12 @@ test('private FRED daily price index histories appear in existing rows, not futu
  for(const i of [6,7])assert.deepEqual(ids.markets.children[i].children.slice(2,5).map(x=>x.textContent),['+10.00%','+10.00%','+10.00%']);
  assert.equal(ids.markets.children[2].children[2].textContent,'—');
 });
+
+test('stale private manual equal-weight sample is shown as history, never in the current report or market returns',async()=>{
+ const p={schema:'public_daily_closes_v1',series:{equal:{source:'Servatmandi',source_url:'https://servatmandi.com/TsetmcIndex/Chart/67130298613737946',symbol:'67130298613737946',meaning:'tse_total_equal_weight_daily_index',unit:'index_points',scope:'private_personal_research',method:'manual_public_chart_sample',date_basis:'Asia/Tehran',fetched_at:'2026-12-24T15:00:52Z',closes:[{date:'2026-11-21',close:100},{date:'2026-12-14',close:100},{date:'2026-12-20',close:100},{date:'2026-12-21',close:110}]}}};
+ const ids=await render(true,Date.parse('2026-12-24T15:20:00Z'),{'public-closes.json':p});
+ const r=ids.markets.children[2].children;
+ assert.deepEqual(r.slice(2,6).map(x=>x.textContent),['—','—','—','—']);
+ assert.match(ids['equal-sample'].textContent,/2026-12-21.*1D \+10\.00%.*7D \+10\.00%.*30D \+10\.00%.*خارج از بازده جاری و گزارش/);
+ assert.match(ids['report-content'].children[0].children[3].textContent,/شاخص هم‌وزن.*قدیمی/);
+});

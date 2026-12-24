@@ -4,7 +4,7 @@
   const valid = value => typeof value === 'number' && Number.isFinite(value);
   const fmt = value => valid(value) ? `${value > 0 ? '+' : ''}${value.toFixed(2)}%` : '—';
   const page = document;
-  const reasonLabel={completed_history_missing:'تاریخچهٔ پایانی در دسترس نیست',trade_snapshot_not_close:'ثبت معامله، نه قیمت پایانی',missing_yesterday_close:'پایان روز قبل موجود نیست',identity_not_verified:'شناسهٔ شاخص تأیید نشده',official_index_feed_unavailable:'تاریخچهٔ رسمی هم‌وزن در دسترس نیست',index_history_permission_unverified:'تاریخچه یا اجازهٔ انتشار شاخص تأیید نشده',provider_rights_unverified:'مجوز منبع بیت‌کوین هنوز برای انتشار تأیید نشده',daily_age_limit:'داده قدیمی است',conflicting_history:'داده‌های متناقض',incomplete_or_mismatched_history:'تاریخچه ناقص یا ناسازگار'};
+  const reasonLabel={completed_history_missing:'تاریخچهٔ پایانی در دسترس نیست',trade_snapshot_not_close:'ثبت معامله، نه قیمت پایانی',missing_yesterday_close:'پایان روز قبل موجود نیست',identity_not_verified:'شناسهٔ شاخص تأیید نشده',official_index_feed_unavailable:'تاریخچهٔ رسمی هم‌وزن در دسترس نیست',manual_index_missing_recent_session:'آخرین جلسهٔ مورد انتظار در نمونه نیست',invalid_manual_index_sample:'نمونهٔ دستی هم‌وزن نامعتبر است',index_history_permission_unverified:'تاریخچه یا اجازهٔ انتشار شاخص تأیید نشده',provider_rights_unverified:'مجوز منبع بیت‌کوین هنوز برای انتشار تأیید نشده',daily_age_limit:'داده قدیمی است',conflicting_history:'داده‌های متناقض',incomplete_or_mismatched_history:'تاریخچه ناقص یا ناسازگار'};
   const stateLabel = { dated:'ثبت تاریخ‌دار',stale:'قدیمی',unverified:'تأییدنشده',missing:'داده موجود نیست',not_connected:'هنوز متصل نیست' };
   const dateText = value => value ? new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',dateStyle:'short',timeStyle:'short'}).format(new Date(value)) : '—';
   function cell(tr, value, cls, isHeader=false) { const td=page.createElement(isHeader?'th':'td'); if(isHeader)td.scope='row'; td.textContent=value; if(cls)td.className=cls; tr.append(td); return td; }
@@ -151,6 +151,9 @@
     const eth=data.cryptoSupplement;
     $('eth-reference').textContent=eth.status==='dated'? 'ETH/USD ref. · '+eth.observedDate+' · 1D '+fmt(eth.returns[0])+' | 7D '+fmt(eth.returns[1])+' | 30D '+fmt(eth.returns[2])+' · دادهٔ تکمیلی، خارج از رتبه‌بندی و گزارش':'ETH/USD ref. · '+stateLabel[eth.status]+' · —';
     $('eth-reference').setAttribute('title',recordMeta(eth));
+    const equal=data.markets.find(r=>r.key==='equal'),sample=equal.historicalSample;
+    $('equal-sample').textContent=sample?'ثروتمندی · نمونهٔ دستی تاریخی و شخصی تا '+sample.observedDate+' · '+sample.pointCount+' نقطه · 1D '+fmt(sample.returns[0])+' | 7D '+fmt(sample.returns[1])+' | 30D '+fmt(sample.returns[2])+' · '+(equal.status==='stale'?'قدیمی؛ خارج از بازده جاری و گزارش':'به‌روزرسانی خودکار نشده'):'شاخص هم‌وزن: نمونهٔ شخصی ثبت نشده است.';
+    $('equal-sample').setAttribute('title',recordMeta(equal));
     const complete=data.markets.filter(r=>r.status==='dated'&&r.returns.every(valid)).length;
     const partial=data.markets.filter(r=>r.status==='dated'&&r.returns.some(valid)&&!r.returns.every(valid)).length;
     $('brief-text').textContent=`نقشه بازار: ${complete} از ${data.markets.length} بازار با بازده کامل، ${partial} ناقص، ${data.markets.length-complete-partial} بدون بازده معتبر.`;

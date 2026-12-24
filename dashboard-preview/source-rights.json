@@ -4,16 +4,58 @@
   "public_release_approved": false,
   "noncommercial_use_confirmed": false,
   "sources": {
-    "EIA": {"status":"public_with_attribution","url":"https://www.eia.gov/about/copyrights_reuse.php"},
-    "US Treasury": {"status":"official_public","url":"https://home.treasury.gov/resource-center/data-chart-center/interest-rates"},
-    "NY Fed": {"status":"review_public_reuse","url":"https://www.newyorkfed.org/microeconomics/hhdc"},
-    "Coin Metrics Community": {"status":"noncommercial_only","license":"CC-BY-NC-4.0","url":"https://github.com/coinmetrics/data/blob/master/LICENSE"},
-    "Coinbase Exchange": {"status":"blocked","url":"https://www.coinbase.com/legal/market_data"},
-    "TGJU": {"status":"permission_unverified","url":"https://www.tgju.org/terms"},
-    "Wallex": {"status":"permission_unverified","url":"https://wallex.ir/"},
-    "TradingView": {"status":"permission_unverified","url":"https://www.tradingview.com/policies/"},
-    "SP500": {"status":"permission_unverified","url":"https://www.spglobal.com/en/terms-of-use"},
-    "NASDAQ100": {"status":"permission_unverified","url":"https://fred.stlouisfed.org/series/NASDAQ100/"},
-    "TSETMC": {"status":"identity_and_access_unverified","url":"https://www.tsetmc.com/"}
+    "EIA": {
+      "status": "public_with_attribution",
+      "url": "https://www.eia.gov/about/copyrights_reuse.php"
+    },
+    "US Treasury": {
+      "status": "official_public",
+      "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates"
+    },
+    "NY Fed": {
+      "status": "review_public_reuse",
+      "url": "https://www.newyorkfed.org/microeconomics/hhdc"
+    },
+    "Coin Metrics Community": {
+      "status": "noncommercial_only",
+      "license": "CC-BY-NC-4.0",
+      "url": "https://github.com/coinmetrics/data/blob/master/LICENSE"
+    },
+    "Coinbase Exchange": {
+      "status": "blocked",
+      "url": "https://www.coinbase.com/legal/market_data"
+    },
+    "TGJU": {
+      "status": "permission_unverified",
+      "url": "https://www.tgju.org/terms"
+    },
+    "Wallex": {
+      "status": "permission_unverified",
+      "url": "https://wallex.ir/"
+    },
+    "TradingView": {
+      "status": "permission_unverified",
+      "url": "https://www.tradingview.com/policies/"
+    },
+    "SP500": {
+      "status": "permission_unverified",
+      "url": "https://www.spglobal.com/en/terms-of-use"
+    },
+    "NASDAQ100": {
+      "status": "permission_unverified",
+      "url": "https://fred.stlouisfed.org/series/NASDAQ100/"
+    },
+    "TSETMC": {
+      "status": "identity_and_access_unverified",
+      "url": "https://www.tsetmc.com/"
+    },
+    "EIA via FRED": {
+      "status": "public_with_attribution",
+      "url": "https://fred.stlouisfed.org/series/DCOILWTICO"
+    },
+    "CoinMarketCap Basic": {
+      "status": "key_and_scope_pending",
+      "url": "https://coinmarketcap.com/legal/pro-api-terms-commercial/"
+    }
   }
 }

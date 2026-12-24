@@ -1,17 +1,79 @@
 {
-  "fetched_at": "2026-12-23T15:57:08.916140+00:00",
-  "fetched_at_iran": "2026-12-23 19:27 Iran",
+  "fetched_at": "2026-12-24T00:40:17.466943+00:00",
+  "fetched_at_iran": "2026-12-24 04:10 Iran",
   "fear_greed": {
-    "value": 10,
+    "value": 13,
     "classification": "Extreme Fear",
     "source": "alternative.me",
-    "fetched_at": "2026-12-23T15:57:08.518778+00:00"
+    "fetched_at": "2026-12-24T00:40:17.041201+00:00"
   },
   "btc_dominance": {
-    "btc_dominance_pct": 53.7,
-    "total_market_cap_usd": 1742267975377.1062,
+    "btc_dominance_pct": 53.72,
+    "total_market_cap_usd": 1760213124360.183,
     "source": "coingecko.global",
-    "fetched_at": "2026-12-23T15:57:08.633606+00:00"
+    "fetched_at": "2026-12-24T00:40:17.164644+00:00"
   },
-  "etf_flow": null
+  "etf_flow": {
+    "total_net_flow_m": 48805.0,
+    "daily_flows": [
+      {
+        "date": "07 Dec 2026",
+        "net_flow_m": 214.0
+      },
+      {
+        "date": "08 Dec 2026",
+        "net_flow_m": 418.2
+      },
+      {
+        "date": "09 Dec 2026",
+        "net_flow_m": 177.1
+      },
+      {
+        "date": "10 Dec 2026",
+        "net_flow_m": -40.8
+      },
+      {
+        "date": "11 Dec 2026",
+        "net_flow_m": -197.2
+      },
+      {
+        "date": "14 Dec 2026",
+        "net_flow_m": -293.2
+      },
+      {
+        "date": "15 Dec 2026",
+        "net_flow_m": -250.8
+      },
+      {
+        "date": "16 Dec 2026",
+        "net_flow_m": -281.6
+      },
+      {
+        "date": "17 Dec 2026",
+        "net_flow_m": -89.4
+      },
+      {
+        "date": "18 Dec 2026",
+        "net_flow_m": 12.6
+      },
+      {
+        "date": "21 Dec 2026",
+        "net_flow_m": -216.6
+      },
+      {
+        "date": "22 Dec 2026",
+        "net_flow_m": -77.3
+      },
+      {
+        "date": "23 Dec 2026",
+        "net_flow_m": -39.3
+      }
+    ],
+    "latest_daily": {
+      "date": "23 Dec 2026",
+      "net_flow_m": -39.3
+    },
+    "source": "farside.co.uk via jina.ai",
+    "fetched_at": "2026-12-24T00:40:17.466926+00:00"
+  }
 }

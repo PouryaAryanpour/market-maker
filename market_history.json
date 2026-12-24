@@ -1,15 +1,15 @@
 {
   "source": "tradingview",
-  "fetched_at": "2026-12-23T15:56:09.776Z",
+  "fetched_at": "2026-12-24T00:39:32.900Z",
   "series": {
     "gold": {
-      "last": 3581.98,
-      "bar_at": "2026-12-22T22:00:00.000Z",
-      "chg_5d_pct": -2.071,
-      "chg_20d_pct": -0.208,
-      "chg_60d_pct": -13.835,
-      "ma20": 3680.5257,
-      "ma50": 3836.1808,
+      "last": 3616.725,
+      "bar_at": "2026-12-23T22:00:00.000Z",
+      "chg_5d_pct": -2.12,
+      "chg_20d_pct": 1.414,
+      "chg_60d_pct": -13.421,
+      "ma20": 3685.2297,
+      "ma50": 3825.9745,
       "above_ma20": false,
       "above_ma50": false,
       "n": 120,
@@ -17,13 +17,13 @@
       "label": "Gold spot (OANDA)"
     },
     "silver": {
-      "last": 41.0575,
-      "bar_at": "2026-12-22T22:00:00.000Z",
-      "chg_5d_pct": -3.164,
-      "chg_20d_pct": -0.83,
-      "chg_60d_pct": -32.026,
-      "ma20": 43.5394,
-      "ma50": 47.8269,
+      "last": 41.9855,
+      "bar_at": "2026-12-23T22:00:00.000Z",
+      "chg_5d_pct": -3.286,
+      "chg_20d_pct": 1.081,
+      "chg_60d_pct": -31.164,
+      "ma20": 43.6141,
+      "ma50": 47.5392,
       "above_ma20": false,
       "above_ma50": false,
       "n": 120,
@@ -31,13 +31,13 @@
       "label": "Silver spot (OANDA)"
     },
     "dxy": {
-      "last": 106.404,
+      "last": 106.352,
       "bar_at": "2026-12-23T00:00:00.000Z",
-      "chg_5d_pct": -0.171,
-      "chg_20d_pct": 2.611,
-      "chg_60d_pct": 4.872,
-      "ma20": 105.3235,
-      "ma50": 103.6469,
+      "chg_5d_pct": -0.22,
+      "chg_20d_pct": 2.561,
+      "chg_60d_pct": 4.821,
+      "ma20": 105.3209,
+      "ma50": 103.6458,
       "above_ma20": true,
       "above_ma50": true,
       "n": 120,
@@ -45,13 +45,13 @@
       "label": "Dollar index (TVC)"
     },
     "oil": {
-      "last": 81.05,
-      "bar_at": "2026-12-22T23:00:00.000Z",
-      "chg_5d_pct": 2.947,
-      "chg_20d_pct": -0.771,
-      "chg_60d_pct": -8.861,
-      "ma20": 81.829,
-      "ma50": 88.2958,
+      "last": 81.18,
+      "bar_at": "2026-12-23T23:00:00.000Z",
+      "chg_5d_pct": 0.657,
+      "chg_20d_pct": -3.541,
+      "chg_60d_pct": -10.13,
+      "ma20": 81.687,
+      "ma50": 88.019,
       "above_ma20": false,
       "above_ma50": false,
       "n": 120,
@@ -59,13 +59,13 @@
       "label": "WTI crude (TVC)"
     },
     "brent": {
-      "last": 88.14,
+      "last": 88.25,
       "bar_at": "2026-12-23T01:00:00.000Z",
-      "chg_5d_pct": 1.884,
-      "chg_20d_pct": -2.747,
-      "chg_60d_pct": -9.96,
-      "ma20": 89.949,
-      "ma50": 96.5676,
+      "chg_5d_pct": 2.011,
+      "chg_20d_pct": -2.626,
+      "chg_60d_pct": -9.848,
+      "ma20": 89.9545,
+      "ma50": 96.5698,
       "above_ma20": false,
       "above_ma50": false,
       "n": 120,
@@ -73,13 +73,13 @@
       "label": "Brent crude (TVC)"
     },
     "vix": {
-      "last": 16.83,
+      "last": 15.68,
       "bar_at": "2026-12-23T08:15:00.000Z",
-      "chg_5d_pct": -29.196,
-      "chg_20d_pct": -36.153,
-      "chg_60d_pct": 4.925,
-      "ma20": 21.493,
-      "ma50": 21.221,
+      "chg_5d_pct": -34.034,
+      "chg_20d_pct": -40.516,
+      "chg_60d_pct": -2.244,
+      "ma20": 21.4355,
+      "ma50": 21.198,
       "above_ma20": false,
       "above_ma50": false,
       "n": 120,
@@ -87,13 +87,13 @@
       "label": "VIX (CBOE)"
     },
     "spx": {
-      "last": 7329.6,
+      "last": 7378.44,
       "bar_at": "2026-12-23T14:30:00.000Z",
-      "chg_5d_pct": 5.098,
-      "chg_20d_pct": 1.785,
-      "chg_60d_pct": -4.449,
-      "ma20": 7226.541,
-      "ma50": 7410.4746,
+      "chg_5d_pct": 5.798,
+      "chg_20d_pct": 2.463,
+      "chg_60d_pct": -3.812,
+      "ma20": 7228.983,
+      "ma50": 7411.4514,
       "above_ma20": true,
       "above_ma50": false,
       "n": 120,
@@ -101,13 +101,13 @@
       "label": "S&P 500 (SP)"
     },
     "btc": {
-      "last": 46594.98,
-      "bar_at": "2026-12-23T00:00:00.000Z",
-      "chg_5d_pct": 1.866,
-      "chg_20d_pct": -11.841,
-      "chg_60d_pct": -42.396,
-      "ma20": 46358.593,
-      "ma50": 57812.996,
+      "last": 47123.62,
+      "bar_at": "2026-12-24T00:00:00.000Z",
+      "chg_5d_pct": 0.1,
+      "chg_20d_pct": 3.568,
+      "chg_60d_pct": -41.209,
+      "ma20": 46463.4105,
+      "ma50": 57154.8428,
       "above_ma20": true,
       "above_ma50": false,
       "n": 120,
@@ -604,13 +604,17 @@
       "label": "US 3M yield (%)"
     },
     "us2y": {
-      "last": 4.867,
-      "as_of": "2026-12-23",
+      "last": 4.864,
+      "as_of": "2026-12-24",
       "unit": "percent",
       "history": [
         {
+          "date": "2026-12-24",
+          "yield_pct": 4.864
+        },
+        {
           "date": "2026-12-23",
-          "yield_pct": 4.867
+          "yield_pct": 4.861
         },
         {
           "date": "2026-12-22",
@@ -1083,23 +1087,23 @@
         {
           "date": "2026-07-05",
           "yield_pct": 4.112
-        },
-        {
-          "date": "2026-07-01",
-          "yield_pct": 4.137
         }
       ],
       "symbol": "TVC:US02Y",
       "label": "US 2Y yield (%)"
     },
     "us5y": {
-      "last": 4.871,
-      "as_of": "2026-12-23",
+      "last": 4.862,
+      "as_of": "2026-12-24",
       "unit": "percent",
       "history": [
         {
+          "date": "2026-12-24",
+          "yield_pct": 4.862
+        },
+        {
           "date": "2026-12-23",
-          "yield_pct": 4.871
+          "yield_pct": 4.862
         },
         {
           "date": "2026-12-22",
@@ -1572,23 +1576,23 @@
         {
           "date": "2026-07-05",
           "yield_pct": 4.204
-        },
-        {
-          "date": "2026-07-01",
-          "yield_pct": 4.232
         }
       ],
       "symbol": "TVC:US05Y",
       "label": "US 5Y yield (%)"
     },
     "us10y": {
-      "last": 5.024,
-      "as_of": "2026-12-23",
+      "last": 5.017,
+      "as_of": "2026-12-24",
       "unit": "percent",
       "history": [
         {
+          "date": "2026-12-24",
+          "yield_pct": 5.017
+        },
+        {
           "date": "2026-12-23",
-          "yield_pct": 5.024
+          "yield_pct": 5.018
         },
         {
           "date": "2026-12-22",
@@ -2061,10 +2065,6 @@
         {
           "date": "2026-07-05",
           "yield_pct": 4.471
-        },
-        {
-          "date": "2026-07-01",
-          "yield_pct": 4.485
         }
       ],
       "symbol": "TVC:US10Y",

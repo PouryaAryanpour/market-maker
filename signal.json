@@ -1,13 +1,12 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-24T04:10:18.859731+03:30",
-  "generated_at_display": "2026-12-24 04:10 Iran",
+  "generated_at": "2026-12-24T19:21:58.063649+03:30",
+  "generated_at_display": "2026-12-24 19:21 Iran",
   "asset_dollar": {
     "label": "Dollar / Tether",
-    "data_coverage": 1.0,
+    "data_coverage": 0.887,
     "inputs_used": [
       "usdt_wedge",
-      "us10y",
       "gold_trend",
       "dxy",
       "oil",
@@ -20,18 +19,19 @@
       "mesghal_trend"
     ],
     "inputs_total": 12,
-    "missing_or_stale": [],
-    "valid_until": "2026-12-24T06:00:17+00:00",
-    "score": -0.01,
+    "missing_or_stale": [
+      "us10y"
+    ],
+    "valid_until": "2026-12-24T17:11:27+00:00",
+    "score": 0.07,
     "verdict": "HOLD",
-    "reason": "score -0.01"
+    "reason": "score +0.07"
   },
   "asset_gold": {
     "label": "Gold (ounce + 18k)",
-    "data_coverage": 1.0,
+    "data_coverage": 0.925,
     "inputs_used": [
       "usdt_wedge",
-      "us10y",
       "gold_trend",
       "dxy",
       "oil",
@@ -44,120 +44,124 @@
       "mesghal_trend"
     ],
     "inputs_total": 12,
-    "missing_or_stale": [],
-    "valid_until": "2026-12-24T06:00:17+00:00",
-    "score": -0.082,
+    "missing_or_stale": [
+      "us10y"
+    ],
+    "valid_until": "2026-12-24T17:11:27+00:00",
+    "score": -0.097,
     "verdict": "HOLD",
-    "reason": "score -0.08"
+    "reason": "score -0.10"
   },
   "asset_coin": {
     "label": "Coin (Emami)",
-    "data_coverage": 1.0,
+    "data_coverage": 0.945,
     "inputs_used": [
       "coin_trend",
       "coin_premium",
       "gold18_trend",
       "usdt_wedge",
-      "us10y",
       "gold_trend",
       "iran_escalation",
       "vix"
     ],
     "inputs_total": 8,
-    "missing_or_stale": [],
-    "valid_until": "2026-12-24T06:00:17+00:00",
-    "score": -0.34,
+    "missing_or_stale": [
+      "us10y"
+    ],
+    "valid_until": "2026-12-24T17:11:27+00:00",
+    "score": -0.321,
     "verdict": "SELL",
-    "reason": "score -0.34"
+    "reason": "score -0.32"
   },
   "asset_meshgal": {
     "label": "Mesghal",
-    "data_coverage": 1.0,
+    "data_coverage": 0.941,
     "inputs_used": [
       "mesghal_trend",
       "coin_trend",
       "usdt_wedge",
-      "us10y",
       "gold_trend",
       "iran_escalation",
       "vix",
       "dxy"
     ],
     "inputs_total": 8,
-    "missing_or_stale": [],
-    "valid_until": "2026-12-24T06:00:17+00:00",
-    "score": -0.153,
+    "missing_or_stale": [
+      "us10y"
+    ],
+    "valid_until": "2026-12-24T17:11:27+00:00",
+    "score": -0.147,
     "verdict": "HOLD",
     "reason": "score -0.15"
   },
   "asset_gold18": {
     "label": "Gold 18k (per gram)",
-    "data_coverage": 1.0,
+    "data_coverage": 0.943,
     "inputs_used": [
       "gold18_trend",
       "coin_trend",
       "usdt_wedge",
-      "us10y",
       "gold_trend",
       "iran_escalation",
       "vix",
       "dxy"
     ],
     "inputs_total": 8,
-    "missing_or_stale": [],
-    "valid_until": "2026-12-24T06:00:17+00:00",
-    "score": -0.172,
+    "missing_or_stale": [
+      "us10y"
+    ],
+    "valid_until": "2026-12-24T17:11:27+00:00",
+    "score": -0.166,
     "verdict": "SELL",
     "reason": "score -0.17"
   },
   "raw": {
-    "usdt_toman": 291185.0,
-    "usd_free_toman": null,
-    "usd_reported_clock_unverified": null,
+    "usdt_toman": 291377.0,
+    "usd_free_toman": 289130.0,
+    "usd_reported_clock_unverified": "19:08:22",
     "usd_observed_at": null,
-    "usdt_observed_at": "2026-12-23T20:02:23+00:00",
+    "usdt_observed_at": "2026-12-24T15:51:58+00:00",
     "usd_usdt_alignment_verified": true,
-    "usdt_premium_pct": 1.32,
-    "usdt_wedge_as_of": "2026-12-22",
-    "usdt_wedge_usdt_close": 293324.0,
-    "usdt_wedge_usd_close": 289500.0,
-    "gold_oz_usd": 3616.725,
-    "gold_20d_pct": 1.41,
-    "us10y": 5.017,
-    "dxy": 106.352,
-    "oil": 81.18,
-    "brent": 88.25,
-    "vix": 15.68,
-    "vix_20d_pct": -40.52,
-    "spx": 7378.44,
-    "btc": 47123.62,
-    "coin_emami_toman": 252260000.0,
-    "coin_emami_20d_pct": -6.303,
-    "coin_premium_pct": 2.99,
-    "coin_premium_20d_ago_pct": 8.38,
-    "coin_premium_as_of": "2026-12-22",
-    "coin_premium_reference_date": "2026-11-23",
-    "mesghal_toman": 108454000.0,
-    "mesghal_20d_pct": -5.893,
-    "mesghal_premium_pct": -0.2,
-    "gold18_toman": 25036900.0,
-    "gold18_20d_pct": -5.898,
-    "gold18_premium_pct": -0.2,
-    "coin_bahar_toman": 246500000.0,
-    "melt_gold18_toman": 25087262.0,
-    "melt_coin_toman": 244931956.0,
-    "melt_meshgal_toman": 108665977.0,
+    "usdt_premium_pct": 0.03,
+    "usdt_wedge_as_of": "2026-12-21",
+    "usdt_wedge_usdt_close": 290191.0,
+    "usdt_wedge_usd_close": 290090.0,
+    "gold_oz_usd": 3635.515,
+    "gold_20d_pct": 1.94,
+    "us10y": 5.024,
+    "dxy": 106.071,
+    "oil": 80.81,
+    "brent": 87.98,
+    "vix": 15.07,
+    "vix_20d_pct": -46.73,
+    "spx": 7428.49,
+    "btc": 49377.32,
+    "coin_emami_toman": 252230000.0,
+    "coin_emami_20d_pct": -6.217,
+    "coin_premium_pct": 1.31,
+    "coin_premium_20d_ago_pct": 5.76,
+    "coin_premium_as_of": "2026-12-21",
+    "coin_premium_reference_date": "2026-11-21",
+    "mesghal_toman": 109105000.0,
+    "mesghal_20d_pct": -5.166,
+    "mesghal_premium_pct": -1.22,
+    "gold18_toman": 25184700.0,
+    "gold18_20d_pct": -5.179,
+    "gold18_premium_pct": -1.24,
+    "coin_bahar_toman": 245400000.0,
+    "melt_gold18_toman": 25500448.0,
+    "melt_coin_toman": 248965979.0,
+    "melt_meshgal_toman": 110455703.0,
     "escalation_score": 1.0,
-    "headlines_scanned": 14
+    "headlines_scanned": 9
   },
   "headline_samples": [
-    "Iran war live: Houthi drones target Riyadh; 4 tankers ablaze in Hormuz",
-    "Iran blames US for deadly drone strike in Iraq",
     "Iran's detention of British couple arbitrary, UK Foreign Office says",
-    "Houthis and Yemen government trade blame after strike kills 17"
+    "Houthis and Yemen government trade blame after strike kills 17",
+    "Oil price falls after Trump says no immediate plans for strikes on Iran",
+    "Yemen’s Houthis say Saudi strike kills at least 19 at civilian camp"
   ],
   "errors": [
-    "TGJU returned no positive free-market dollar quote",
     "Binance BTC observation unverified or stale; checking TradingView fallback"
   ]
 }

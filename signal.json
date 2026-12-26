@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-26T03:55:42.820717+03:30",
-  "generated_at_display": "2026-12-26 03:55 Iran",
+  "generated_at": "2026-12-26T18:35:54.256899+03:30",
+  "generated_at_display": "2026-12-26 18:35 Iran",
   "asset_dollar": {
     "label": "Dollar / Tether",
     "data_coverage": 0.887,
@@ -22,10 +22,10 @@
     "missing_or_stale": [
       "us10y"
     ],
-    "valid_until": "2026-12-26T21:55:42.820717+03:30",
-    "score": 0.057,
+    "valid_until": "2026-12-27T12:35:54.256899+03:30",
+    "score": 0.054,
     "verdict": "HOLD",
-    "reason": "score +0.06"
+    "reason": "score +0.05"
   },
   "asset_gold": {
     "label": "Gold (ounce + 18k)",
@@ -47,8 +47,8 @@
     "missing_or_stale": [
       "us10y"
     ],
-    "valid_until": "2026-12-26T21:55:42.820717+03:30",
-    "score": -0.092,
+    "valid_until": "2026-12-27T12:35:54.256899+03:30",
+    "score": -0.093,
     "verdict": "HOLD",
     "reason": "score -0.09"
   },
@@ -68,7 +68,7 @@
     "missing_or_stale": [
       "us10y"
     ],
-    "valid_until": "2026-12-26T21:55:42.820717+03:30",
+    "valid_until": "2026-12-27T12:35:54.256899+03:30",
     "score": -0.363,
     "verdict": "SELL",
     "reason": "score -0.36"
@@ -89,7 +89,7 @@
     "missing_or_stale": [
       "us10y"
     ],
-    "valid_until": "2026-12-26T21:55:42.820717+03:30",
+    "valid_until": "2026-12-27T12:35:54.256899+03:30",
     "score": -0.149,
     "verdict": "HOLD",
     "reason": "score -0.15"
@@ -110,17 +110,17 @@
     "missing_or_stale": [
       "us10y"
     ],
-    "valid_until": "2026-12-26T21:55:42.820717+03:30",
+    "valid_until": "2026-12-27T12:35:54.256899+03:30",
     "score": -0.167,
     "verdict": "SELL",
     "reason": "score -0.17"
   },
   "raw": {
-    "usdt_toman": 290874.0,
-    "usd_free_toman": null,
-    "usd_reported_clock_unverified": null,
+    "usdt_toman": 291118.0,
+    "usd_free_toman": 286850.0,
+    "usd_reported_clock_unverified": "18:06:13",
     "usd_observed_at": null,
-    "usdt_observed_at": "2026-12-25T19:58:09+00:00",
+    "usdt_observed_at": "2026-12-26T15:05:46+00:00",
     "usd_usdt_alignment_verified": true,
     "usdt_premium_pct": 0.84,
     "usdt_wedge_as_of": "2026-12-24",
@@ -135,7 +135,7 @@
     "vix": 14.82,
     "vix_20d_pct": -47.61,
     "spx": 7430.93,
-    "btc": 49767.3,
+    "btc": 49327.65,
     "coin_emami_toman": 251620000.0,
     "coin_emami_20d_pct": -3.964,
     "coin_premium_pct": 1.39,
@@ -153,16 +153,15 @@
     "melt_coin_toman": 248168561.0,
     "melt_meshgal_toman": 110101922.0,
     "escalation_score": 1.0,
-    "headlines_scanned": 5
+    "headlines_scanned": 4
   },
   "headline_samples": [
-    "Iran war live: Air strike hits vessel at Yemen’s Houthi-run Ras Isa port",
-    "Iran threatens US AI infrastructure if war resumes. What is at stake?",
-    "As Trump again threatens Iran, what are the war’s prospects in 2027?",
-    "How is Iran exporting oil despite the US naval blockade?"
+    "War and inflation define uncertain future prospects for Iranians",
+    "Iran designates Australian navy as terrorist organisation in political retaliation",
+    "Iraq tightens security across Baghdad as Iran-backed fighters issue threats",
+    "Hezbollah supporters clash with security forces in Beirut after Christmas"
   ],
   "errors": [
-    "TGJU returned no positive free-market dollar quote",
     "Binance BTC observation unverified or stale; checking TradingView fallback"
   ]
 }

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-27T03:24:17.415413+03:30",
-  "generated_at_display": "2026-12-27 03:24 Iran",
+  "generated_at": "2026-12-27T19:03:07.857088+03:30",
+  "generated_at_display": "2026-12-27 19:03 Iran",
   "asset_dollar": {
     "label": "Dollar / Tether",
     "data_coverage": 0.887,
@@ -22,10 +22,10 @@
     "missing_or_stale": [
       "us10y"
     ],
-    "valid_until": "2026-12-27T21:24:17.415413+03:30",
-    "score": 0.053,
+    "valid_until": "2026-12-27T22:00:00+00:00",
+    "score": 0.017,
     "verdict": "HOLD",
-    "reason": "score +0.05"
+    "reason": "score +0.02"
   },
   "asset_gold": {
     "label": "Gold (ounce + 18k)",
@@ -47,10 +47,10 @@
     "missing_or_stale": [
       "us10y"
     ],
-    "valid_until": "2026-12-27T21:24:17.415413+03:30",
-    "score": -0.094,
+    "valid_until": "2026-12-27T22:00:00+00:00",
+    "score": -0.1,
     "verdict": "HOLD",
-    "reason": "score -0.09"
+    "reason": "score -0.10"
   },
   "asset_coin": {
     "label": "Coin (Emami)",
@@ -68,10 +68,10 @@
     "missing_or_stale": [
       "us10y"
     ],
-    "valid_until": "2026-12-27T21:24:17.415413+03:30",
-    "score": -0.363,
+    "valid_until": "2026-12-28T00:00:00+03:30",
+    "score": -0.378,
     "verdict": "SELL",
-    "reason": "score -0.36"
+    "reason": "score -0.38"
   },
   "asset_meshgal": {
     "label": "Mesghal",
@@ -89,10 +89,10 @@
     "missing_or_stale": [
       "us10y"
     ],
-    "valid_until": "2026-12-27T21:24:17.415413+03:30",
-    "score": -0.149,
-    "verdict": "HOLD",
-    "reason": "score -0.15"
+    "valid_until": "2026-12-27T22:00:00+00:00",
+    "score": -0.171,
+    "verdict": "SELL",
+    "reason": "score -0.17"
   },
   "asset_gold18": {
     "label": "Gold 18k (per gram)",
@@ -110,22 +110,22 @@
     "missing_or_stale": [
       "us10y"
     ],
-    "valid_until": "2026-12-27T21:24:17.415413+03:30",
-    "score": -0.167,
+    "valid_until": "2026-12-27T22:00:00+00:00",
+    "score": -0.19,
     "verdict": "SELL",
-    "reason": "score -0.17"
+    "reason": "score -0.19"
   },
   "raw": {
-    "usdt_toman": 291126.0,
-    "usd_free_toman": 286850.0,
-    "usd_reported_clock_unverified": "18:06:13",
+    "usdt_toman": 291001.0,
+    "usd_free_toman": 285410.0,
+    "usd_reported_clock_unverified": "18:03:43",
     "usd_observed_at": null,
-    "usdt_observed_at": "2026-12-26T19:59:52+00:00",
+    "usdt_observed_at": "2026-12-27T15:33:03+00:00",
     "usd_usdt_alignment_verified": true,
-    "usdt_premium_pct": 0.84,
-    "usdt_wedge_as_of": "2026-12-24",
-    "usdt_wedge_usdt_close": 292135.0,
-    "usdt_wedge_usd_close": 289710.0,
+    "usdt_premium_pct": 1.72,
+    "usdt_wedge_as_of": "2026-12-26",
+    "usdt_wedge_usdt_close": 291126.0,
+    "usdt_wedge_usd_close": 286200.0,
     "gold_oz_usd": 3637.035,
     "gold_20d_pct": 1.98,
     "us10y": 5.028,
@@ -135,30 +135,30 @@
     "vix": 14.82,
     "vix_20d_pct": -47.61,
     "spx": 7430.93,
-    "btc": 49290.29,
-    "coin_emami_toman": 251620000.0,
-    "coin_emami_20d_pct": -3.964,
+    "btc": 49937.5,
+    "coin_emami_toman": 248735000.0,
+    "coin_emami_20d_pct": -4.851,
     "coin_premium_pct": 1.39,
     "coin_premium_20d_ago_pct": 10.28,
     "coin_premium_as_of": "2026-12-24",
     "coin_premium_reference_date": "2026-11-24",
-    "mesghal_toman": 107963000.0,
-    "mesghal_20d_pct": -3.342,
+    "mesghal_toman": 106896000.0,
+    "mesghal_20d_pct": -4.382,
     "mesghal_premium_pct": -1.94,
-    "gold18_toman": 24931400.0,
-    "gold18_20d_pct": -3.312,
+    "gold18_toman": 24679100.0,
+    "gold18_20d_pct": -4.38,
     "gold18_premium_pct": -1.92,
-    "coin_bahar_toman": 246390000.0,
+    "coin_bahar_toman": 243540000.0,
     "melt_gold18_toman": 25418773.0,
     "melt_coin_toman": 248168561.0,
     "melt_meshgal_toman": 110101922.0,
     "escalation_score": 1.0,
-    "headlines_scanned": 7
+    "headlines_scanned": 10
   },
   "headline_samples": [
-    "Iran says oil tanker ablaze after sea mine collision in Hormuz",
-    "Hezbollah's top military commander targeted in air strike, Israel says",
-    "Missile debris kills two women in Riyadh as Yemen fighting intensifies",
+    "Sailors killed and oil spills mount as Iran war engulfs Hormuz",
+    "Funeral taking place for Hezbollah commander killed in Israeli strike",
+    "Iraq’s PM walks a ‘tightrope’ in escalating Kataib Hezbollah standoff",
     "Iran designates Australian navy as terrorist organisation in political retaliation"
   ],
   "errors": [

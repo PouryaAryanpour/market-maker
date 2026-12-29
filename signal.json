@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-29T06:39:48.572739+03:30",
-  "generated_at_display": "2026-12-29 06:39 Iran",
+  "generated_at": "2026-12-29T20:13:35.144039+03:30",
+  "generated_at_display": "2026-12-29 20:13 Iran",
   "asset_dollar": {
     "label": "Dollar / Tether",
     "data_coverage": 1.0,
@@ -21,8 +21,8 @@
     ],
     "inputs_total": 12,
     "missing_or_stale": [],
-    "valid_until": "2026-12-29T16:40:24+00:00",
-    "score": 0.02,
+    "valid_until": "2026-12-29T17:51:10+00:00",
+    "score": 0.021,
     "verdict": "HOLD",
     "reason": "score +0.02"
   },
@@ -45,16 +45,17 @@
     ],
     "inputs_total": 12,
     "missing_or_stale": [],
-    "valid_until": "2026-12-29T16:40:24+00:00",
-    "score": -0.128,
-    "verdict": "HOLD",
-    "reason": "score -0.13"
+    "valid_until": "2026-12-29T17:51:10+00:00",
+    "score": -0.162,
+    "verdict": "SELL",
+    "reason": "score -0.16"
   },
   "asset_coin": {
     "label": "Coin (Emami)",
-    "data_coverage": 0.824,
+    "data_coverage": 1.0,
     "inputs_used": [
       "coin_trend",
+      "coin_premium",
       "gold18_trend",
       "usdt_wedge",
       "us10y",
@@ -63,13 +64,11 @@
       "vix"
     ],
     "inputs_total": 8,
-    "missing_or_stale": [
-      "coin_premium"
-    ],
-    "valid_until": "2026-12-29T16:40:24+00:00",
-    "score": -0.248,
+    "missing_or_stale": [],
+    "valid_until": "2026-12-29T17:51:10+00:00",
+    "score": -0.362,
     "verdict": "SELL",
-    "reason": "score -0.25"
+    "reason": "score -0.36"
   },
   "asset_meshgal": {
     "label": "Mesghal",
@@ -86,10 +85,10 @@
     ],
     "inputs_total": 8,
     "missing_or_stale": [],
-    "valid_until": "2026-12-29T16:40:24+00:00",
-    "score": -0.185,
+    "valid_until": "2026-12-29T17:51:10+00:00",
+    "score": -0.224,
     "verdict": "SELL",
-    "reason": "score -0.19"
+    "reason": "score -0.22"
   },
   "asset_gold18": {
     "label": "Gold 18k (per gram)",
@@ -106,60 +105,57 @@
     ],
     "inputs_total": 8,
     "missing_or_stale": [],
-    "valid_until": "2026-12-29T16:40:24+00:00",
-    "score": -0.204,
+    "valid_until": "2026-12-29T17:51:10+00:00",
+    "score": -0.246,
     "verdict": "SELL",
-    "reason": "score -0.20"
+    "reason": "score -0.25"
   },
   "raw": {
-    "usdt_toman": 295245.0,
-    "usd_free_toman": null,
-    "usd_reported_clock_unverified": null,
+    "usdt_toman": 296791.0,
+    "usd_free_toman": 290700.0,
+    "usd_reported_clock_unverified": "19:59:59",
     "usd_observed_at": null,
-    "usdt_observed_at": "2026-12-28T20:00:00+00:00",
+    "usdt_observed_at": "2026-12-29T16:43:28+00:00",
     "usd_usdt_alignment_verified": true,
     "usdt_premium_pct": 1.98,
     "usdt_wedge_as_of": "2026-12-28",
     "usdt_wedge_usdt_close": 295245.0,
     "usdt_wedge_usd_close": 289500.0,
-    "gold_oz_usd": 3608.13,
-    "gold_20d_pct": -0.51,
-    "us10y": 5.052,
-    "dxy": 106.453,
-    "oil": 80.79,
-    "brent": 88.9,
-    "vix": 15.43,
-    "vix_20d_pct": -35.2,
-    "spx": 7418.97,
-    "btc": 48888.96,
-    "coin_emami_toman": 248030000.0,
-    "coin_emami_20d_pct": -6.591,
-    "coin_premium_pct": null,
-    "coin_premium_20d_ago_pct": null,
-    "coin_premium_as_of": null,
-    "coin_premium_reference_date": null,
-    "mesghal_toman": 106686000.0,
-    "mesghal_20d_pct": -6.543,
-    "mesghal_premium_pct": null,
-    "gold18_toman": 24630200.0,
-    "gold18_20d_pct": -6.529,
-    "gold18_premium_pct": null,
-    "coin_bahar_toman": 242120000.0,
-    "melt_gold18_toman": null,
-    "melt_coin_toman": null,
-    "melt_meshgal_toman": null,
+    "gold_oz_usd": 3557.97,
+    "gold_20d_pct": -1.9,
+    "us10y": 5.058,
+    "dxy": 106.663,
+    "oil": 79.59,
+    "brent": 87.87,
+    "vix": 15.61,
+    "vix_20d_pct": -28.92,
+    "spx": 7395.45,
+    "btc": 48106.93,
+    "coin_emami_toman": 249050000.0,
+    "coin_emami_20d_pct": -7.411,
+    "coin_premium_pct": 1.74,
+    "coin_premium_20d_ago_pct": 6.03,
+    "coin_premium_as_of": "2026-12-28",
+    "coin_premium_reference_date": "2026-11-25",
+    "mesghal_toman": 107021000.0,
+    "mesghal_20d_pct": -7.936,
+    "mesghal_premium_pct": -1.46,
+    "gold18_toman": 24704700.0,
+    "gold18_20d_pct": -7.947,
+    "gold18_premium_pct": -1.47,
+    "coin_bahar_toman": 242180000.0,
+    "melt_gold18_toman": 25073719.0,
+    "melt_coin_toman": 244799737.0,
+    "melt_meshgal_toman": 108607317.0,
     "escalation_score": 1.0,
-    "headlines_scanned": 5
+    "headlines_scanned": 3
   },
   "headline_samples": [
     "Funeral held for Hezbollah commander killed in Israeli strike",
-    "British couple imprisoned in Iran plead for international help",
     "Iran dismisses leaked US talks proposal as spin before ‘another attack’",
-    "'This is a show of defiance': Crowds gather for Hezbollah commander's funeral procession"
+    "Iran sees ‘misunderstandings’ with Baghdad on militia control"
   ],
   "errors": [
-    "TGJU returned no positive free-market dollar quote",
-    "Binance BTC observation unverified or stale; checking TradingView fallback",
-    "coin premium unavailable: not enough fresh aligned closes"
+    "Binance BTC observation unverified or stale; checking TradingView fallback"
   ]
 }

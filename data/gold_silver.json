@@ -1,23 +1,23 @@
 {
-  "fetched_at": "2026-12-29T03:09:32.028Z",
+  "fetched_at": "2026-12-29T16:43:19.103Z",
   "source": "tradingview",
   "gold": {
-    "last": 3607.1,
-    "chg_5d_pct": -0.331,
-    "ma20": 3682.366,
+    "last": 3557.75,
+    "chg_5d_pct": -1.695,
+    "ma20": 3679.8985,
     "n": 30,
     "symbol": "OANDA:XAUUSD",
     "label": "اونس طلا"
   },
   "silver": {
-    "last": 42.2205,
-    "chg_5d_pct": 0.281,
-    "ma20": 43.5181,
+    "last": 41.4595,
+    "chg_5d_pct": -1.526,
+    "ma20": 43.4801,
     "n": 30,
     "symbol": "OANDA:XAGUSD",
     "label": "اونس نقره"
   },
-  "ratio": 85.4348,
+  "ratio": 85.8127,
   "signal": "SELL GOLD / BUY SILVER",
   "signal_fa": "فروش طلا / خرید نقره",
   "zone": "overvalued",

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-31T20:09:56.606284+03:30",
-  "generated_at_display": "2026-12-31 20:09 Iran",
+  "generated_at": "2027-01-01T05:02:30.597880+03:30",
+  "generated_at_display": "2027-01-01 05:02 Iran",
   "asset_dollar": {
     "label": "Dollar / Tether",
     "data_coverage": 1.0,
@@ -21,10 +21,10 @@
     ],
     "inputs_total": 12,
     "missing_or_stale": [],
-    "valid_until": "2027-01-01T14:09:56.606284+03:30",
-    "score": 0.232,
-    "verdict": "BUY",
-    "reason": "score +0.23"
+    "valid_until": "2027-01-01T23:02:30.597880+03:30",
+    "score": 0.141,
+    "verdict": "HOLD",
+    "reason": "score +0.14"
   },
   "asset_gold": {
     "label": "Gold (ounce + 18k)",
@@ -45,10 +45,10 @@
     ],
     "inputs_total": 12,
     "missing_or_stale": [],
-    "valid_until": "2027-01-01T14:09:56.606284+03:30",
-    "score": -0.09,
+    "valid_until": "2027-01-01T23:02:30.597880+03:30",
+    "score": -0.158,
     "verdict": "HOLD",
-    "reason": "score -0.09"
+    "reason": "score -0.16"
   },
   "asset_coin": {
     "label": "Coin (Emami)",
@@ -65,10 +65,10 @@
     ],
     "inputs_total": 8,
     "missing_or_stale": [],
-    "valid_until": "2027-01-01T14:09:56.606284+03:30",
-    "score": -0.026,
+    "valid_until": "2027-01-01T23:02:30.597880+03:30",
+    "score": -0.055,
     "verdict": "HOLD",
-    "reason": "score -0.03"
+    "reason": "score -0.05"
   },
   "asset_meshgal": {
     "label": "Mesghal",
@@ -85,10 +85,10 @@
     ],
     "inputs_total": 8,
     "missing_or_stale": [],
-    "valid_until": "2027-01-01T14:09:56.606284+03:30",
-    "score": -0.114,
+    "valid_until": "2027-01-01T23:02:30.597880+03:30",
+    "score": -0.158,
     "verdict": "HOLD",
-    "reason": "score -0.11"
+    "reason": "score -0.16"
   },
   "asset_gold18": {
     "label": "Gold 18k (per gram)",
@@ -105,32 +105,32 @@
     ],
     "inputs_total": 8,
     "missing_or_stale": [],
-    "valid_until": "2027-01-01T14:09:56.606284+03:30",
-    "score": -0.143,
-    "verdict": "HOLD",
-    "reason": "score -0.14"
+    "valid_until": "2027-01-01T23:02:30.597880+03:30",
+    "score": -0.182,
+    "verdict": "SELL",
+    "reason": "score -0.18"
   },
   "raw": {
-    "usdt_toman": 303678.0,
-    "usd_free_toman": 294940.0,
-    "usd_reported_clock_unverified": "16:59:56",
+    "usdt_toman": null,
+    "usd_free_toman": null,
+    "usd_reported_clock_unverified": null,
     "usd_observed_at": null,
-    "usdt_observed_at": "2026-12-31T16:39:46+00:00",
+    "usdt_observed_at": null,
     "usd_usdt_alignment_verified": true,
-    "usdt_premium_pct": 2.22,
-    "usdt_wedge_as_of": "2026-12-30",
-    "usdt_wedge_usdt_close": 300009.0,
-    "usdt_wedge_usd_close": 293500.0,
-    "gold_oz_usd": 3574.8,
-    "gold_20d_pct": -2.35,
-    "us10y": 5.187,
-    "dxy": 107.343,
-    "oil": 80.89,
-    "brent": 89.98,
-    "vix": 18.66,
-    "vix_20d_pct": 1.52,
-    "spx": 7239.65,
-    "btc": 49226.38,
+    "usdt_premium_pct": 2.96,
+    "usdt_wedge_as_of": "2026-12-31",
+    "usdt_wedge_usdt_close": 303678.0,
+    "usdt_wedge_usd_close": 294940.0,
+    "gold_oz_usd": 3578.07,
+    "gold_20d_pct": -2.26,
+    "us10y": 5.2,
+    "dxy": 107.445,
+    "oil": 80.65,
+    "brent": 90.14,
+    "vix": 17.69,
+    "vix_20d_pct": -3.75,
+    "spx": 7265.61,
+    "btc": 49165.49,
     "coin_emami_toman": 254765000.0,
     "coin_emami_20d_pct": -3.124,
     "coin_premium_pct": 4.51,
@@ -147,16 +147,18 @@
     "melt_gold18_toman": 24968354.0,
     "melt_coin_toman": 243771035.0,
     "melt_meshgal_toman": 108150925.0,
-    "escalation_score": 1.0,
-    "headlines_scanned": 6
+    "escalation_score": 0.647,
+    "headlines_scanned": 8
   },
   "headline_samples": [
     "Iran warns it is 'locked and loaded', as Trump reportedly weighs major US strikes",
-    "Yemeni parties demand UN action after Houthi attack kills two in Taiz",
-    "Iran says it is ‘locked and loaded’ after reports Trump is planning large-scale attack",
-    "Tehran says scientists assassinated: Israel’s history of killings in Iran"
+    "Iran war live: Tehran warns of ‘immediate’ response as Trump mulls strikes",
+    "Iranian foreign minister says Tehran ‘ready for war’ as US mulls next steps",
+    "Oil price jumps after Trump said to be weighing up fresh strikes on Iran"
   ],
   "errors": [
+    "wallex: TimeoutError: The read operation timed out",
+    "TGJU returned no positive free-market dollar quote",
     "Binance BTC observation unverified or stale; checking TradingView fallback"
   ]
 }

@@ -1,20 +1,20 @@
 {
-  "fetched_at": "2027-01-01T01:32:17.579804+00:00",
-  "fetched_at_iran": "2027-01-01 05:02 Iran",
+  "fetched_at": "2027-01-01T16:52:49.348100+00:00",
+  "fetched_at_iran": "2027-01-01 20:22 Iran",
   "fear_greed": {
     "value": 19,
     "classification": "Extreme Fear",
     "source": "alternative.me",
-    "fetched_at": "2027-01-01T01:32:17.157485+00:00"
+    "fetched_at": "2027-01-01T16:52:48.991024+00:00"
   },
   "btc_dominance": {
-    "btc_dominance_pct": 54.45,
-    "total_market_cap_usd": 1816075403598.715,
+    "btc_dominance_pct": 54.14,
+    "total_market_cap_usd": 1820629834894.487,
     "source": "coingecko.global",
-    "fetched_at": "2027-01-01T01:32:17.235961+00:00"
+    "fetched_at": "2027-01-01T16:52:49.102514+00:00"
   },
   "etf_flow": {
-    "total_net_flow_m": 49334.0,
+    "total_net_flow_m": 49301.0,
     "daily_flows": [
       {
         "date": "14 Dec 2026",
@@ -66,14 +66,14 @@
       },
       {
         "date": "31 Dec 2026",
-        "net_flow_m": 0.0
+        "net_flow_m": -32.4
       }
     ],
     "latest_daily": {
       "date": "31 Dec 2026",
-      "net_flow_m": 0.0
+      "net_flow_m": -32.4
     },
     "source": "farside.co.uk via jina.ai",
-    "fetched_at": "2027-01-01T01:32:17.579789+00:00"
+    "fetched_at": "2027-01-01T16:52:49.348089+00:00"
   }
 }

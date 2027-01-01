@@ -1,65 +1,69 @@
 {
-  "fetched_at": "2027-01-01T05:02:12.379407+03:30",
+  "fetched_at": "2027-01-01T20:22:42.565197+03:30",
   "instruments": {
     "coin_emami": {
       "symbol": "sekee",
-      "last": 254765000.0,
-      "last_date": "2026-12-30",
+      "last": 255695000.0,
+      "last_date": "2026-12-31",
       "price_field": "close",
-      "chg_5d_pct": 1.25,
-      "chg_20d_pct": -3.124,
-      "chg_60d_pct": -4.27,
-      "ma20": 254119000.0,
-      "ma50": 256355000.0,
+      "chg_5d_pct": 2.798,
+      "chg_20d_pct": -2.36,
+      "chg_60d_pct": -5.795,
+      "ma20": 253810000.0,
+      "ma50": 256204400.0,
       "above_ma20": true,
       "above_ma50": false,
       "n": 180
     },
     "coin_bahar": {
       "symbol": "sekeb",
-      "last": 248475000.0,
-      "last_date": "2026-12-30",
+      "last": 249855000.0,
+      "last_date": "2026-12-31",
       "price_field": "close",
-      "chg_5d_pct": 0.846,
-      "chg_20d_pct": -2.898,
-      "chg_60d_pct": -3.712,
-      "ma20": 248732750.0,
-      "ma50": 249078800.0,
-      "above_ma20": false,
-      "above_ma50": false,
+      "chg_5d_pct": 2.593,
+      "chg_20d_pct": -3.001,
+      "chg_60d_pct": -4.654,
+      "ma20": 248346250.0,
+      "ma50": 249001700.0,
+      "above_ma20": true,
+      "above_ma50": true,
       "n": 180
     },
     "gold18": {
       "symbol": "geram18",
-      "last": 25258800.0,
-      "last_date": "2026-12-30",
+      "last": 25330800.0,
+      "last_date": "2026-12-31",
       "price_field": "close",
-      "chg_5d_pct": 1.313,
-      "chg_20d_pct": -3.217,
-      "chg_60d_pct": -4.503,
-      "ma20": 25268095.0,
-      "ma50": 25305860.0,
-      "above_ma20": false,
-      "above_ma50": false,
+      "chg_5d_pct": 2.641,
+      "chg_20d_pct": -2.796,
+      "chg_60d_pct": -6.373,
+      "ma20": 25231665.0,
+      "ma50": 25296210.0,
+      "above_ma20": true,
+      "above_ma50": true,
       "n": 180
     },
     "mesghal": {
       "symbol": "mesghal",
-      "last": 109418000.0,
-      "last_date": "2026-12-30",
+      "last": 109728000.0,
+      "last_date": "2026-12-31",
       "price_field": "close",
-      "chg_5d_pct": 1.348,
-      "chg_20d_pct": -3.21,
-      "chg_60d_pct": -4.509,
-      "ma20": 109454750.0,
-      "ma50": 109619780.0,
-      "above_ma20": false,
-      "above_ma50": false,
+      "chg_5d_pct": 2.649,
+      "chg_20d_pct": -2.793,
+      "chg_60d_pct": -6.372,
+      "ma20": 109297100.0,
+      "ma50": 109577880.0,
+      "above_ma20": true,
+      "above_ma50": true,
       "n": 180
     }
   },
   "close_history": {
     "coin_emami": [
+      {
+        "date": "2026-12-31",
+        "close": 255695000.0
+      },
       {
         "date": "2026-12-30",
         "close": 254765000.0
@@ -455,13 +459,13 @@
       {
         "date": "2026-09-06",
         "close": 233990000.0
-      },
-      {
-        "date": "2026-09-05",
-        "close": 237495000.0
       }
     ],
     "gold18": [
+      {
+        "date": "2026-12-31",
+        "close": 25330800.0
+      },
       {
         "date": "2026-12-30",
         "close": 25258800.0
@@ -857,13 +861,13 @@
       {
         "date": "2026-09-06",
         "close": 23353600.0
-      },
-      {
-        "date": "2026-09-05",
-        "close": 23674400.0
       }
     ],
     "mesghal": [
+      {
+        "date": "2026-12-31",
+        "close": 109728000.0
+      },
       {
         "date": "2026-12-30",
         "close": 109418000.0
@@ -1259,10 +1263,6 @@
       {
         "date": "2026-09-06",
         "close": 101158000.0
-      },
-      {
-        "date": "2026-09-05",
-        "close": 102553000.0
       }
     ],
     "usd_free": [

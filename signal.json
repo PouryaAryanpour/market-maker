@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "generated_at": "2027-01-01T20:22:50.824635+03:30",
-  "generated_at_display": "2027-01-01 20:22 Iran",
+  "generated_at": "2027-01-02T04:58:03.324833+03:30",
+  "generated_at_display": "2027-01-02 04:58 Iran",
   "asset_dollar": {
     "label": "Dollar / Tether",
     "data_coverage": 1.0,
@@ -22,9 +22,9 @@
     "inputs_total": 12,
     "missing_or_stale": [],
     "valid_until": "2027-01-02T05:00:40+00:00",
-    "score": 0.201,
+    "score": 0.189,
     "verdict": "BUY",
-    "reason": "score +0.20"
+    "reason": "score +0.19"
   },
   "asset_gold": {
     "label": "Gold (ounce + 18k)",
@@ -46,7 +46,7 @@
     "inputs_total": 12,
     "missing_or_stale": [],
     "valid_until": "2027-01-02T05:00:40+00:00",
-    "score": -0.086,
+    "score": -0.091,
     "verdict": "HOLD",
     "reason": "score -0.09"
   },
@@ -111,11 +111,11 @@
     "reason": "score +0.13"
   },
   "raw": {
-    "usdt_toman": 301505.0,
+    "usdt_toman": null,
     "usd_free_toman": null,
     "usd_reported_clock_unverified": null,
     "usd_observed_at": null,
-    "usdt_observed_at": "2027-01-01T16:52:46+00:00",
+    "usdt_observed_at": null,
     "usd_usdt_alignment_verified": true,
     "usdt_premium_pct": 2.96,
     "usdt_wedge_as_of": "2026-12-31",
@@ -130,7 +130,7 @@
     "vix": 17.69,
     "vix_20d_pct": -3.75,
     "spx": 7265.61,
-    "btc": 49102.42,
+    "btc": 47027.53,
     "coin_emami_toman": 255695000.0,
     "coin_emami_20d_pct": -2.36,
     "coin_premium_pct": 2.93,
@@ -148,15 +148,16 @@
     "melt_coin_toman": 248416575.0,
     "melt_meshgal_toman": 110211956.0,
     "escalation_score": 1.0,
-    "headlines_scanned": 6
+    "headlines_scanned": 15
   },
   "headline_samples": [
-    "Iran warns it is 'locked and loaded', as Trump reportedly weighs major US strikes",
-    "Oil price jumps after Trump said to be weighing up fresh strikes on Iran",
-    "Iran says it is ‘locked and loaded’ after reports Trump is planning large-scale attack",
-    "Iran to host meeting with five regional countries: Why it matters"
+    "US and Israel launch joint attack on Iran, Tehran retaliates with missiles",
+    "US and Israel launch airstrikes against Iran as Trump reignites conflict",
+    "Iran war live: US, Israel launch fresh air strikes as blasts rock Iran",
+    "US and Israel launch joint attack on Iran: what we know so far about latest strikes"
   ],
   "errors": [
+    "wallex: URLError: <urlopen error _ssl.c:1001: The handshake operation timed out>",
     "TGJU returned no positive free-market dollar quote",
     "Binance BTC observation unverified or stale; checking TradingView fallback"
   ]

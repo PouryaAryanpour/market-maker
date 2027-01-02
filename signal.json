@@ -1,13 +1,12 @@
 {
   "schema_version": 2,
-  "generated_at": "2027-01-02T04:58:03.324833+03:30",
-  "generated_at_display": "2027-01-02 04:58 Iran",
+  "generated_at": "2027-01-02T19:09:50.909131+03:30",
+  "generated_at_display": "2027-01-02 19:09 Iran",
   "asset_dollar": {
     "label": "Dollar / Tether",
-    "data_coverage": 1.0,
+    "data_coverage": 0.887,
     "inputs_used": [
       "usdt_wedge",
-      "us10y",
       "gold_trend",
       "dxy",
       "oil",
@@ -20,18 +19,19 @@
       "mesghal_trend"
     ],
     "inputs_total": 12,
-    "missing_or_stale": [],
-    "valid_until": "2027-01-02T05:00:40+00:00",
-    "score": 0.189,
-    "verdict": "BUY",
-    "reason": "score +0.19"
+    "missing_or_stale": [
+      "us10y"
+    ],
+    "valid_until": "2027-01-02T17:05:15+00:00",
+    "score": 0.08,
+    "verdict": "HOLD",
+    "reason": "score +0.08"
   },
   "asset_gold": {
     "label": "Gold (ounce + 18k)",
-    "data_coverage": 1.0,
+    "data_coverage": 0.925,
     "inputs_used": [
       "usdt_wedge",
-      "us10y",
       "gold_trend",
       "dxy",
       "oil",
@@ -44,78 +44,83 @@
       "mesghal_trend"
     ],
     "inputs_total": 12,
-    "missing_or_stale": [],
-    "valid_until": "2027-01-02T05:00:40+00:00",
-    "score": -0.091,
+    "missing_or_stale": [
+      "us10y"
+    ],
+    "valid_until": "2027-01-02T17:05:15+00:00",
+    "score": -0.02,
     "verdict": "HOLD",
-    "reason": "score -0.09"
+    "reason": "score -0.02"
   },
   "asset_coin": {
     "label": "Coin (Emami)",
-    "data_coverage": 1.0,
+    "data_coverage": 0.945,
     "inputs_used": [
       "coin_trend",
       "coin_premium",
       "gold18_trend",
       "usdt_wedge",
-      "us10y",
       "gold_trend",
       "iran_escalation",
       "vix"
     ],
     "inputs_total": 8,
-    "missing_or_stale": [],
-    "valid_until": "2027-01-02T05:00:40+00:00",
-    "score": 0.031,
+    "missing_or_stale": [
+      "us10y"
+    ],
+    "valid_until": "2027-01-02T17:05:15+00:00",
+    "score": 0.08,
     "verdict": "HOLD",
-    "reason": "score +0.03"
+    "reason": "score +0.08"
   },
   "asset_meshgal": {
     "label": "Mesghal",
-    "data_coverage": 1.0,
+    "data_coverage": 0.941,
     "inputs_used": [
       "mesghal_trend",
       "coin_trend",
       "usdt_wedge",
-      "us10y",
       "gold_trend",
       "iran_escalation",
       "vix",
       "dxy"
     ],
     "inputs_total": 8,
-    "missing_or_stale": [],
-    "valid_until": "2027-01-02T05:00:40+00:00",
-    "score": 0.153,
-    "verdict": "HOLD",
-    "reason": "score +0.15"
+    "missing_or_stale": [
+      "us10y"
+    ],
+    "valid_until": "2027-01-02T17:05:15+00:00",
+    "score": 0.212,
+    "verdict": "BUY",
+    "reason": "score +0.21"
   },
   "asset_gold18": {
     "label": "Gold 18k (per gram)",
-    "data_coverage": 1.0,
+    "data_coverage": 0.943,
     "inputs_used": [
       "gold18_trend",
       "coin_trend",
       "usdt_wedge",
-      "us10y",
       "gold_trend",
       "iran_escalation",
       "vix",
       "dxy"
     ],
     "inputs_total": 8,
-    "missing_or_stale": [],
-    "valid_until": "2027-01-02T05:00:40+00:00",
-    "score": 0.13,
-    "verdict": "HOLD",
-    "reason": "score +0.13"
+    "missing_or_stale": [
+      "us10y"
+    ],
+    "valid_until": "2027-01-02T17:05:15+00:00",
+    "score": 0.186,
+    "verdict": "BUY",
+    "reason": "score +0.19"
   },
   "raw": {
-    "usdt_toman": null,
-    "usd_free_toman": null,
-    "usd_reported_clock_unverified": null,
+    "usdt_toman": 294459.0,
+    "usd_free_toman": 292410.0,
+    "usd_reported_clock_unverified": "19:07:05",
     "usd_observed_at": null,
-    "usdt_observed_at": null,
+    "usdt_observed_at": "2027-01-02T15:39:21+00:00",
     "usd_usdt_alignment_verified": true,
     "usdt_premium_pct": 2.96,
     "usdt_wedge_as_of": "2026-12-31",
@@ -130,7 +135,7 @@
     "vix": 17.69,
     "vix_20d_pct": -3.75,
     "spx": 7265.61,
-    "btc": 47027.53,
+    "btc": 46248.03,
     "coin_emami_toman": 255695000.0,
     "coin_emami_20d_pct": -2.36,
     "coin_premium_pct": 2.93,
@@ -148,17 +153,15 @@
     "melt_coin_toman": 248416575.0,
     "melt_meshgal_toman": 110211956.0,
     "escalation_score": 1.0,
-    "headlines_scanned": 15
+    "headlines_scanned": 41
   },
   "headline_samples": [
-    "US and Israel launch joint attack on Iran, Tehran retaliates with missiles",
-    "US and Israel launch airstrikes against Iran as Trump reignites conflict",
-    "Iran war live: US, Israel launch fresh air strikes as blasts rock Iran",
-    "US and Israel launch joint attack on Iran: what we know so far about latest strikes"
+    "US-Israeli airstrikes provoke missile attacks by Iran on multiple targets",
+    "Explosions seen around Iran as US and Israel launch airstrikes – video",
+    "Missiles over occupied West Bank as Iran retaliates for US-Israeli strikes",
+    "US-Israeli strikes provoke Iranian missile attack on Israel - video"
   ],
   "errors": [
-    "wallex: URLError: <urlopen error _ssl.c:1001: The handshake operation timed out>",
-    "TGJU returned no positive free-market dollar quote",
     "Binance BTC observation unverified or stale; checking TradingView fallback"
   ]
 }
